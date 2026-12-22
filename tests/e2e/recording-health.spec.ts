@@ -24,7 +24,7 @@ test.describe('recording health reports', () => {
       .poll(
         () =>
           page.evaluate(async () => {
-            const diagnostics = await import('/src/lib/capture-diagnostics.ts')
+            const diagnostics = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).captureDiagnostics
             const [report] = await diagnostics.listTakeReports()
             if (!report?.cadence) return null
             return {
@@ -106,7 +106,7 @@ test.describe('recording health reports', () => {
     }
 
     const outcomes = await page.evaluate(async () => {
-      const diagnostics = await import('/src/lib/capture-diagnostics.ts')
+      const diagnostics = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).captureDiagnostics
       const reports = await diagnostics.listTakeReports()
       return reports.map((report: { outcome: string; clipId?: string }) => ({
         outcome: report.outcome,

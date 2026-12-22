@@ -48,7 +48,7 @@ test.describe('Plus restore codes', () => {
         timeout: 15_000,
       })
       const unlocked = await receiver.evaluate(async () => {
-        const storage = await import('/src/lib/storage.ts')
+        const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
         const settings = await storage.getSettings()
         return settings.watermarkRemoved === true
       })

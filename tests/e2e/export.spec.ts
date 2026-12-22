@@ -26,7 +26,11 @@ test.describe('Go / export', () => {
 
     const projectId = await openSeededProject(page, { clips: 2, clipMs: 2000 })
 
+    const watermark = page.waitForResponse((response) =>
+      new URL(response.url()).pathname.endsWith('/_assets/pwa-192.png'),
+    )
     await page.locator('.go-button').click()
+    expect((await watermark).ok()).toBe(true)
     // The overlay can flash by on tiny projects — the ready sheet is the
     // contract; the overlay is asserted only if still up.
     await exportReady(page)
@@ -75,7 +79,7 @@ test.describe('Go / export', () => {
     await expect
       .poll(() =>
         page.evaluate(async () => {
-          const storage = await import('/src/lib/storage.ts')
+          const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
           return (await storage.listProjects())[0]?.name ?? null
         }),
       )
@@ -92,8 +96,8 @@ test.describe('Go / export', () => {
     // Editing the project invalidates the cached export.
     await page.locator('.export-sheet').getByRole('button', { name: 'Done' }).click()
     await page.evaluate(async (id) => {
-      const storage = await import('/src/lib/storage.ts')
-      const { makeTestClipBlob } = await import('/src/lib/testing/make-test-clip.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
+      const { makeTestClipBlob } = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).testClip
       await storage.addClip({
         projectId: id,
         blob: await makeTestClipBlob(1000),
@@ -121,7 +125,7 @@ test.describe('Go / export', () => {
     await expect
       .poll(() =>
         page.evaluate(async () => {
-          const storage = await import('/src/lib/storage.ts')
+          const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
           return (await storage.getSettings()).lastExport?.opfsName ?? null
         }),
       )
@@ -163,7 +167,7 @@ test.describe('Go / export', () => {
     await expect
       .poll(() =>
         page.evaluate(async () => {
-          const storage = await import('/src/lib/storage.ts')
+          const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
           return (await storage.getSettings()).exportSize ?? null
         }),
       )
@@ -172,7 +176,7 @@ test.describe('Go / export', () => {
     await expect
       .poll(() =>
         page.evaluate(async () => {
-          const storage = await import('/src/lib/storage.ts')
+          const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
           const signature = (await storage.getSettings()).lastExport?.signature
           return signature ? (JSON.parse(signature).size ?? 'full') : null
         }),
@@ -181,7 +185,7 @@ test.describe('Go / export', () => {
 
     // The saved file really is 480p and plays.
     const played = await page.evaluate(async () => {
-      const storage = await import('/src/lib/storage.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
       const name = (await storage.getSettings()).lastExport?.opfsName
       if (!name) throw new Error('no last export')
       const root = await navigator.storage.getDirectory()
@@ -233,7 +237,7 @@ test.describe('Go / export', () => {
 
     const inspectLastExport = () =>
       page.evaluate(async () => {
-        const storage = await import('/src/lib/storage.ts')
+        const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
         const name = (await storage.getSettings()).lastExport?.opfsName
         if (!name) throw new Error('no last export')
         const root = await navigator.storage.getDirectory()
@@ -281,7 +285,7 @@ test.describe('Go / export', () => {
     await expect
       .poll(() =>
         page.evaluate(async () => {
-          const storage = await import('/src/lib/storage.ts')
+          const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
           const settings = await storage.getSettings()
           const signature = settings.lastExport?.signature
           return [settings.exportFormat, signature ? JSON.parse(signature).format : null]
@@ -391,10 +395,10 @@ test.describe('Go / export', () => {
     await gotoHome(page)
 
     const measured = await page.evaluate(async () => {
-      const storage = await import('/src/lib/storage.ts')
-      const { exportProject } = await import('/src/lib/export/index.ts')
-      const { decodeBackgroundAudio } = await import('/src/lib/export/shared.ts')
-      const { makeTestClipBlob } = await import('/src/lib/testing/make-test-clip.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
+      const { exportProject } = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).exportVideo
+      const { decodeBackgroundAudio } = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).exportShared
+      const { makeTestClipBlob } = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).testClip
 
       // Two clips carrying steady sine tones at DIFFERENT frequencies: the
       // joint between them is exactly where the old per-slice fade-to-zero

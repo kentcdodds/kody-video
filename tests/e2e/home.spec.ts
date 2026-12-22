@@ -192,7 +192,7 @@ test.describe('home & app shell', () => {
     await gotoHome(page)
     await unlockPlus(page)
     const outcome = await page.evaluate(async () => {
-      const storage = await import('/src/lib/storage.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
       // Explicit names (even default-shaped ones): only projects still
       // carrying their GENERATED name are auto-deleted on home load.
       for (let i = 1; i <= 6; i += 1) {
@@ -346,7 +346,7 @@ test.describe('lazy project creation', () => {
     await page.getByRole('link', { name: 'Back to projects' }).click()
     await page.waitForURL(/\/$/)
     const projects = await page.evaluate(async () => {
-      const storage = await import('/src/lib/storage.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
       return (await storage.listProjects()).length
     })
     expect(projects).toBe(0)
@@ -367,7 +367,7 @@ test.describe('lazy project creation', () => {
     await expect
       .poll(async () =>
         page.evaluate(async () => {
-          const storage = await import('/src/lib/storage.ts')
+          const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
           return (await storage.listProjects()).length
         }),
       )

@@ -1,4 +1,5 @@
 import type { Handle } from 'remix/component'
+import { assetHref } from '../lib/app-url'
 
 interface BrandMarkProps {
   size?: number
@@ -7,7 +8,7 @@ interface BrandMarkProps {
   variant?: 'mark' | 'camera' | 'timeline' | 'share' | 'icon'
   /**
    * Home LCP art. Renders a same-size spacer; the visible image lives in
-   * index.html `#boot-hero` so first paint is not gated on the SPA bundle.
+   * the document's `#boot-hero` so first paint is not gated on the client.
    */
   priority?: boolean
 }
@@ -49,12 +50,12 @@ export function BrandMark(handle: Handle<BrandMarkProps>) {
 
     return (
       <picture className={className ? `${className}-picture` : undefined}>
-        <source srcSet={src.webp} type="image/webp" />
+        <source srcSet={assetHref(src.webp)} type="image/webp" />
         <img
           className={className}
           width={size}
           height={size}
-          src={src.fallback}
+          src={assetHref(src.fallback)}
           alt=""
           aria-hidden="true"
           draggable={false}

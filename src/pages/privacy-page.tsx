@@ -1,3 +1,4 @@
+import { appHref } from '../lib/app-url'
 import { IconBack } from '../components/icons'
 
 /** Plain-language privacy policy for on-device Kody Video. */
@@ -5,7 +6,7 @@ export function PrivacyPage() {
   return () => (
     <div className="screen about-screen">
       <div className="about-top">
-        <a href="/" className="btn-icon" aria-label="Back to projects">
+        <a href={appHref('/')} className="btn-icon" aria-label="Back to projects">
           <IconBack />
         </a>
         <strong>Privacy</strong>
@@ -67,7 +68,7 @@ export function PrivacyPage() {
           <h2>Send to another device</h2>
           <p>
             Kody Video Plus can send a project to another phone or computer that has the app open.
-            A Cloudflare matchmaker introduces the two browsers (a short code plus the WebRTC
+            A Kody matchmaker introduces the two browsers (a short code plus the WebRTC
             connection description, which includes network addresses). Your clips never go to our
             servers — they travel device-to-device, encrypted. Rooms expire in minutes and are not
             stored as a library. If the devices cannot connect (different networks, strict Wi‑Fi),
@@ -151,7 +152,7 @@ export function PrivacyPage() {
 
         <section className="about-section legal-nav">
           <p>
-            See also the <a href="/terms">Terms</a> and <a href="/about">About</a> pages.
+            See also the <a href={appHref('/terms')}>Terms</a> and <a href={appHref('/about')}>About</a> pages.
           </p>
         </section>
       </div>

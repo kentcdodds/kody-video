@@ -21,14 +21,5 @@ export PATH="$(dirname "$(nvm which 24)"):$PATH"
 Install dependencies with `npm install` (npm is the package manager — there is
 a `package-lock.json`).
 
-npm 11 (bundled with Node 24) prints `allow-scripts` warnings for blocked
-postinstall scripts (`esbuild`, `@sentry/cli`). This is safe to ignore:
-
-- `esbuild` works via its `@esbuild/linux-x64` optional dependency.
-- `@sentry/cli` is only needed for source-map upload at build time, which is
-  skipped unless `SENTRY_AUTH_TOKEN` is set. Production builds always emit
-  public `*.map` files in `dist/` (open source); when the token is present,
-  those same maps are also uploaded to Sentry and left in the deploy.
-
-`npm run build`, `npm run dev`, and the test suites all work without approving
-those scripts.
+Use `npm ci` for the test and typecheck dependencies. `npm run dev` invokes the
+latest Kody CLI; it supplies the local Kody runtime and app bundle.

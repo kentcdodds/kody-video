@@ -18,8 +18,7 @@
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true,
-    "noUncheckedSideEffectImports": true,
-    "types": ["vite/client"]
+    "noUncheckedSideEffectImports": true
   },
-  "include": ["src", "functions"]
+  "include": ["src", "tests/fixtures/kody-*.ts"]
 }

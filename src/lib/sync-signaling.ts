@@ -1,3 +1,4 @@
+import { appHref } from './app-url'
 import { normalizeRoomCode, type SyncRoomView } from './sync-protocol'
 
 export class SyncSignalError extends Error {
@@ -29,7 +30,7 @@ async function readRoomResponse(response: Response): Promise<SyncRoomView> {
 }
 
 export async function createSyncRoom(): Promise<SyncRoomView> {
-  const response = await fetch('/api/sync/rooms', {
+  const response = await fetch(appHref('/api/sync/rooms'), {
     method: 'POST',
     headers: { accept: 'application/json' },
   })
@@ -39,7 +40,7 @@ export async function createSyncRoom(): Promise<SyncRoomView> {
 export async function fetchSyncRoom(code: string): Promise<SyncRoomView> {
   const normalized = normalizeRoomCode(code)
   if (!normalized) throw new SyncSignalError('That is not a valid send code.')
-  const response = await fetch(`/api/sync/rooms/${encodeURIComponent(normalized)}`, {
+  const response = await fetch(appHref(`/api/sync/rooms/${encodeURIComponent(normalized)}`), {
     headers: { accept: 'application/json' },
   })
   return readRoomResponse(response)
@@ -48,7 +49,7 @@ export async function fetchSyncRoom(code: string): Promise<SyncRoomView> {
 export async function publishSyncOffer(code: string, offer: string): Promise<SyncRoomView> {
   const normalized = normalizeRoomCode(code)
   if (!normalized) throw new SyncSignalError('That is not a valid send code.')
-  const response = await fetch(`/api/sync/rooms/${encodeURIComponent(normalized)}`, {
+  const response = await fetch(appHref(`/api/sync/rooms/${encodeURIComponent(normalized)}`), {
     method: 'PUT',
     headers: { accept: 'application/json', 'content-type': 'application/json' },
     body: JSON.stringify({ offer }),
@@ -59,7 +60,7 @@ export async function publishSyncOffer(code: string, offer: string): Promise<Syn
 export async function publishSyncAnswer(code: string, answer: string): Promise<SyncRoomView> {
   const normalized = normalizeRoomCode(code)
   if (!normalized) throw new SyncSignalError('That is not a valid send code.')
-  const response = await fetch(`/api/sync/rooms/${encodeURIComponent(normalized)}`, {
+  const response = await fetch(appHref(`/api/sync/rooms/${encodeURIComponent(normalized)}`), {
     method: 'PUT',
     headers: { accept: 'application/json', 'content-type': 'application/json' },
     body: JSON.stringify({ answer }),

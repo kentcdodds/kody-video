@@ -94,7 +94,7 @@ test.describe('clip info sheet', () => {
   test('permanently trim deletes unused media from the file', async ({ page }) => {
     await openEditorWithClips(page, 1, 2000)
     await page.evaluate(async () => {
-      const storage = await import('/src/lib/storage.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
       const projects = await storage.listProjects()
       const clips = await storage.getClipMetasForProject(projects[0]!.id)
       await storage.updateClipTrim(clips[0]!.id, 400, 1400)
@@ -111,7 +111,7 @@ test.describe('clip info sheet', () => {
     await expect(page.locator('.toast')).toContainText('Unused parts deleted', { timeout: 20_000 })
 
     const after = await page.evaluate(async () => {
-      const storage = await import('/src/lib/storage.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
       const projects = await storage.listProjects()
       const clips = await storage.getClipMetasForProject(projects[0]!.id)
       const clip = clips[0]!
@@ -130,9 +130,9 @@ test.describe('clip info sheet', () => {
   test('reduce quality permanently replaces a 1080p clip with 720p', async ({ page }) => {
     await gotoHome(page)
     const projectId = await page.evaluate(async () => {
-      const storage = await import('/src/lib/storage.ts')
-      const thumbs = await import('/src/lib/thumbs.ts')
-      const { makeLabeledClipBlob } = await import('/src/lib/testing/make-test-clip.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
+      const thumbs = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).thumbs
+      const { makeLabeledClipBlob } = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).testClip
       const project = await storage.createProject('Shrink')
       const blob = await makeLabeledClipBlob(1080, 1920, 800)
       const clip = await storage.addClip({
@@ -159,7 +159,7 @@ test.describe('clip info sheet', () => {
     await expect(page.locator('.toast')).toContainText('smaller file', { timeout: 30_000 })
 
     const after = await page.evaluate(async () => {
-      const storage = await import('/src/lib/storage.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
       const projects = await storage.listProjects()
       const clips = await storage.getClipMetasForProject(projects[0]!.id)
       const clip = clips[0]!

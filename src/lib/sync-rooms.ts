@@ -201,7 +201,7 @@ function requireKv(env: SyncRoomsEnv): SyncKv {
 }
 
 /**
- * HTTP surface used by the Pages Function and the Vite dev middleware:
+ * Project pairing endpoints:
  * POST /api/sync/rooms
  * GET  /api/sync/rooms/:code
  * PUT  /api/sync/rooms/:code  { offer? | answer? }

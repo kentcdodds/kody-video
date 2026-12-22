@@ -1,3 +1,4 @@
+import { assetHref } from '../lib/app-url'
 import type { Handle } from 'remix/component'
 import { on, ref } from 'remix/component'
 import { IconClose, IconPlay } from './icons'
@@ -8,7 +9,7 @@ import { IconClose, IconPlay } from './icons'
  * the card itself costs nothing but the precached poster.
  */
 const TOUR_VIDEO_URL = 'https://media.kody.video/promo/kody-video-promo-v1.mp4'
-const TOUR_POSTER_URL = '/art/kody-video-tour-poster.webp'
+const TOUR_POSTER_URL = assetHref('/art/kody-video-tour-poster.webp')
 
 interface TourCardProps {
   onDismiss: () => void

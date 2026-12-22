@@ -24,7 +24,7 @@ async function rotate(page: Page) {
 
 async function storedOrientation(page: Page) {
   return page.evaluate(async () => {
-    const storage = await import('/src/lib/storage.ts')
+    const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
     return (await storage.listProjects())[0]?.orientation as string | undefined
   })
 }
@@ -122,7 +122,7 @@ test.describe('rotate-to-choose orientation (touch)', () => {
     expect(box!.width / box!.height).toBeCloseTo(9 / 16, 2)
     expect(
       await page.evaluate(async () => {
-        const storage = await import('/src/lib/storage.ts')
+        const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
         return (await storage.listProjects()).length
       }),
     ).toBe(1)
@@ -167,9 +167,9 @@ test.describe('export-cover preview (touch)', () => {
   test('a landscape clip is side-cropped in a portrait film', async ({ page }, testInfo) => {
     await gotoHome(page)
     await page.evaluate(async () => {
-      const storage = await import('/src/lib/storage.ts')
-      const thumbs = await import('/src/lib/thumbs.ts')
-      const { makeLabeledClipBlob } = await import('/src/lib/testing/make-test-clip.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
+      const thumbs = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).thumbs
+      const { makeLabeledClipBlob } = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).testClip
       const width = 640
       const height = 360
       const blob = await makeLabeledClipBlob(width, height)

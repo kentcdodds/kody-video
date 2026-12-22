@@ -35,7 +35,7 @@ test.describe('send to device', () => {
       await expect(receiver.getByRole('heading', { name: 'Receive a project' })).toBeVisible()
       await receiver.waitForURL(/\/project\//, { timeout: 45_000 })
       const received = await receiver.evaluate(async () => {
-        const storage = await import('/src/lib/storage.ts')
+        const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
         const projects = await storage.listProjects()
         if (projects.length !== 1) return null
         const clips = await storage.getClipMetasForProject(projects[0]!.id)

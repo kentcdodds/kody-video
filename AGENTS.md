@@ -1,6 +1,12 @@
 # AGENTS.md
 
-Kody Video is a mobile-first, on-device PWA "clips camera": hold to record clips, arrange/trim them on a filmstrip timeline, then export/share one video file (see `README.md` for architecture).
+Kody Video is a mobile-first, on-device "clips camera": hold to record clips, arrange/trim them on a filmstrip timeline, then export/share one video file (see `README.md` for architecture).
+
+## Native Kody app
+
+Use `npm run dev` to start the local Kody app and `npm run check` to validate the
+package. Kody serves the entry, client bundle and static assets declared in
+`package.json`; there is no separate build step.
 
 ## Remix docs
 

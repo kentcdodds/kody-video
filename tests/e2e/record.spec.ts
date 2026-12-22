@@ -19,7 +19,7 @@ test.describe('camera & hold-to-record', () => {
     // Lazy creation: the first take flips /project/new to the real id.
     await page.waitForURL((url) => !url.pathname.endsWith('/project/new'))
     const projects = await page.evaluate(async () => {
-      const storage = await import('/src/lib/storage.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
       return (await storage.listProjects()).length
     })
     expect(projects).toBe(1)
@@ -38,7 +38,7 @@ test.describe('camera & hold-to-record', () => {
       .poll(
         () =>
           page.evaluate(async () => {
-            const storage = await import('/src/lib/storage.ts')
+            const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
             const projects = await storage.listProjects()
             const clips = await storage.getClipsForProject(projects[0]!.id)
             return clips.map((clip: { thumbs?: Blob[]; poster?: Blob }) => ({
@@ -56,7 +56,7 @@ test.describe('camera & hold-to-record', () => {
     // The poster must carry a real camera frame — a black poster means the
     // capture path (the detached mirror element) never delivered pixels.
     const posterLuma = await page.evaluate(async () => {
-      const storage = await import('/src/lib/storage.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
       const projects = await storage.listProjects()
       const clips = await storage.getClipsForProject(projects[0]!.id)
       const bitmap = await createImageBitmap(clips[0]!.poster as Blob)
@@ -197,7 +197,7 @@ test.describe('camera & hold-to-record', () => {
     const page = await context.newPage()
     await page.goto('/')
     await page.evaluate(async () => {
-      const storage = await import('/src/lib/storage.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
       await storage.setOnboardingDismissed(true)
     })
     await page.locator('.project-slot.empty').first().click()
@@ -260,7 +260,7 @@ test.describe('camera & hold-to-record', () => {
       .poll(
         () =>
           page.evaluate(async () => {
-            const storage = await import('/src/lib/storage.ts')
+            const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
             const projects = await storage.listProjects()
             if (projects.length === 0) return null
             const clips = await storage.getClipMetasForProject(projects[0]!.id)

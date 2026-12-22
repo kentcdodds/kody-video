@@ -10,7 +10,7 @@ import { setTimeout as sleep } from 'node:timers/promises'
 const PORT = 4175
 const BASE = `http://127.0.0.1:${PORT}`
 
-const preview = spawn('npm', ['run', 'preview', '--', '--host', '127.0.0.1', '--port', String(PORT)], {
+const preview = spawn('npm', ['run', 'dev', '--', '--port', String(PORT)], {
   cwd: process.cwd(),
   stdio: ['ignore', 'pipe', 'pipe'],
 })

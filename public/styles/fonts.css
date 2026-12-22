@@ -4,7 +4,7 @@
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
-  src: url('/fonts/dm-sans.woff2') format('woff2');
+  src: url('../fonts/dm-sans.woff2') format('woff2');
 }
 
 @font-face {
@@ -12,5 +12,5 @@
   font-style: normal;
   font-weight: 500 800;
   font-display: swap;
-  src: url('/fonts/fraunces.woff2') format('woff2');
+  src: url('../fonts/fraunces.woff2') format('woff2');
 }

@@ -1,3 +1,5 @@
+import { appHref } from './app-url'
+
 /** Canonical pairing URLs — same path shape for receive and Plus unlock. */
 
 export type PairingKind = 'receive' | 'unlocked'
@@ -7,7 +9,7 @@ export function pairingHref(
   code?: string | null,
   origin: string = typeof window !== 'undefined' ? window.location.origin : '',
 ): string {
-  const base = `${origin}/${kind}`
+  const base = `${origin}${appHref(`/${kind}`)}`
   return code ? `${base}/${code}` : base
 }
 

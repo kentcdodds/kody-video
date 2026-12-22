@@ -1,3 +1,4 @@
+import { appHref } from './app-url'
 import { getDb, getSettings } from './storage'
 import type { AppMeta } from './types'
 import { normalizeRoomCode } from './sync-protocol'
@@ -64,7 +65,7 @@ export async function verifyPurchase(
       ? `session_id=${encodeURIComponent(token.value)}`
       : `code=${encodeURIComponent(token.value)}`
   try {
-    const response = await fetchImpl(`/api/verify-purchase?${query}`, {
+    const response = await fetchImpl(appHref(`/api/verify-purchase?${query}`), {
       headers: { accept: 'application/json' },
     })
     const body = (await response.json().catch(() => null)) as VerifyResult | null
@@ -87,7 +88,7 @@ export async function mintRestoreCode(
   fetchImpl: typeof fetch = fetch,
 ): Promise<{ code: string } | { error: string }> {
   try {
-    const response = await fetchImpl('/api/restore-codes', {
+    const response = await fetchImpl(appHref('/api/restore-codes'), {
       method: 'POST',
       headers: { accept: 'application/json', 'content-type': 'application/json' },
       body: JSON.stringify({ session_id: sessionId }),

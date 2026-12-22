@@ -41,7 +41,7 @@ const BASE = `http://127.0.0.1:${PORT}`
 
 const server = args.base
   ? null
-  : spawn('npx', ['vite', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], {
+  : spawn('node', ['tests/fixtures/kody-preview.mjs', '--port', String(PORT)], {
       cwd: process.cwd(),
       stdio: ['ignore', 'pipe', 'pipe'],
     })
@@ -124,7 +124,7 @@ async function newPage(browser, options = {}) {
   }
   await page.goto(base)
   await page.evaluate(async () => {
-    const storage = await import('/src/lib/storage.ts')
+    const storage = (await import(document.querySelector('#kody-client').src)).storage
     await storage.setOnboardingDismissed(true)
   })
   return page
@@ -132,9 +132,9 @@ async function newPage(browser, options = {}) {
 
 async function seedProject(page, clips) {
   return page.evaluate(async (count) => {
-    const storage = await import('/src/lib/storage.ts')
-    const thumbs = await import('/src/lib/thumbs.ts')
-    const { makeTestClipBlob } = await import('/src/lib/testing/make-test-clip.ts')
+    const storage = (await import(document.querySelector('#kody-client').src)).storage
+    const thumbs = (await import(document.querySelector('#kody-client').src)).thumbs
+    const { makeTestClipBlob } = (await import(document.querySelector('#kody-client').src)).testClip
     const project = await storage.createProject('Cadence probe')
     const blob = await makeTestClipBlob(1500)
     for (let i = 0; i < count; i += 1) {
@@ -164,7 +164,7 @@ async function openCamera(page, path) {
 
 async function clipCount(page) {
   return page.evaluate(async () => {
-    const storage = await import('/src/lib/storage.ts')
+    const storage = (await import(document.querySelector('#kody-client').src)).storage
     let total = 0
     for (const project of await storage.listProjects()) {
       total += (await storage.getClipMetasForProject(project.id)).length
@@ -209,8 +209,8 @@ async function mainThreadDuring(page, window) {
 
 async function analyzeClips(page) {
   return page.evaluate(async () => {
-    const storage = await import('/src/lib/storage.ts')
-    const cadence = await import('/src/lib/take-cadence.ts')
+    const storage = (await import(document.querySelector('#kody-client').src)).storage
+    const cadence = (await import(document.querySelector('#kody-client').src)).takeCadence
     const results = []
     for (const project of await storage.listProjects()) {
       for (const clip of await storage.getClipsForProject(project.id)) {
@@ -249,7 +249,7 @@ async function takeReports(page, count) {
     // Builds without take reports (before/after comparisons) return null.
     const reports = await page.evaluate(async () => {
       try {
-        const diagnostics = await import('/src/lib/capture-diagnostics.ts')
+        const diagnostics = (await import(document.querySelector('#kody-client').src)).captureDiagnostics
         return await diagnostics.listTakeReports()
       } catch {
         return null

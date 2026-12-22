@@ -4,7 +4,7 @@ import { setTimeout as sleep } from 'node:timers/promises'
 
 const PORT = 4183
 const BASE = `http://127.0.0.1:${PORT}`
-const preview = spawn('npm', ['run', 'preview', '--', '--host', '127.0.0.1', '--port', String(PORT)], {
+const preview = spawn('npm', ['run', 'dev', '--', '--port', String(PORT)], {
   cwd: process.cwd(),
   stdio: ['ignore', 'pipe', 'pipe'],
 })
@@ -56,13 +56,6 @@ try {
     await page.keyboard.up('Space')
     await sleep(1200)
   }
-  const clipCount = () =>
-    page.evaluate(async () => {
-      const { getProjects, getClips } = await import('/src/lib/storage.ts')
-      const [project] = await getProjects()
-      return (await getClips(project.id)).length
-    })
-  // Preview build: read from UI instead — count via editor after opening.
   await page.keyboard.press('KeyE')
   await page.waitForSelector('.editor-screen')
   const metaText = await page.locator('.editor-meta small').textContent()

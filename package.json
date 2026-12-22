@@ -1,18 +1,35 @@
 {
-  "name": "kody-video",
+  "name": "@kentcdodds/kody-video",
   "private": true,
   "version": "0.1.0",
   "license": "FSL-1.1-ALv2",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview",
+    "dev": "npx -y @kodycodes/cli@latest dev --no-live-reload",
+    "check": "npx -y @kodycodes/cli@latest dev check --offline",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "test:smoke": "npm run build && node scripts/manual-smoke.mjs",
+    "test:smoke": "node scripts/manual-smoke.mjs",
     "lint": "tsc -b --pretty false"
+  },
+  "kody": {
+    "description": "Privacy-first, on-device clips camera and video editor.",
+    "app": {
+      "entry": "./src/server/entry.ts",
+      "client": {
+        "entry": "./src/main.tsx",
+        "externals": ["mediabunny", "@mediabunny/aac-encoder"]
+      },
+      "assets": "./public"
+    },
+    "credentials": {
+      "stripe": {
+        "kind": "secret",
+        "supplier": "publisher",
+        "description": "Restricted Stripe key for reading Checkout Sessions."
+      }
+    }
   },
   "dependencies": {
     "@mediabunny/aac-encoder": "^1.52.1",
@@ -26,13 +43,10 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.62.0",
-    "@sentry/vite-plugin": "^5.4.0",
     "@types/node": "^26.1.1",
     "@vitest/browser-playwright": "^4.1.10",
     "playwright": "^1.62.0",
     "typescript": "~5.8.3",
-    "vite": "^7.0.4",
-    "vite-plugin-pwa": "^1.0.1",
     "vitest": "^4.1.10"
   }
 }

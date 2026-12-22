@@ -1,10 +1,3 @@
-/**
- * Markdown-for-agents responses for the public pages. The kody.video zone
- * is on Cloudflare's Free plan, so the hosted Markdown for Agents converter
- * cannot be enabled (`content_converter` is not editable). This module is
- * the same Accept: text/markdown negotiation that converter would do.
- */
-
 export const CONTENT_SIGNAL = 'search=yes, ai-input=yes, ai-train=yes'
 
 export type AgentPageId = 'home' | 'about' | 'privacy' | 'terms' | 'receive' | 'auth'
@@ -95,8 +88,6 @@ Every project can be saved as a \`.kodyvideo\` file (⋯ → Save backup). Plus 
 
 [Open a GitHub issue](https://github.com/kentcdodds/kody-video/issues/new) or email [team@kody.video](mailto:team@kody.video).
 
-A poisoned or stale app shell (hero with no project slots) can be diagnosed at [/api/diag](/api/diag) and repaired at [/api/recover](/api/recover). Recover never touches IndexedDB.
-
 ## Legal
 
 [Privacy](/privacy) · [Terms](/terms) · [auth.md](/auth.md)
@@ -125,7 +116,7 @@ When the app itself breaks, an error report (the error message, a stack trace, b
 
 ## Send to another device
 
-Kody Video Plus can send a project to another phone or computer that has the app open. A Cloudflare matchmaker introduces the two browsers (a short code plus the WebRTC connection description, which includes network addresses). Your clips never go to our servers — they travel device-to-device, encrypted. Rooms expire in minutes and are not stored as a library. Receiving a project is free and is the same as importing a backup.
+Kody Video Plus can send a project to another phone or computer that has the app open. A Kody matchmaker introduces the two browsers (a short code plus the WebRTC connection description, which includes network addresses). Your clips never go to our servers — they travel device-to-device, encrypted. Rooms expire in minutes and are not stored as a library. Receiving a project is free and is the same as importing a backup.
 
 ## Camera and microphone
 
@@ -227,7 +218,6 @@ Restore on another device from the device that already has Plus: About → **Use
 - \`/api/sync\` — short-lived send-to-device matchmaking (room code + WebRTC descriptions). Never media.
 - \`/api/restore-codes\` — short-lived Plus restore codes (session id only, 30 minutes).
 - \`/api/verify-purchase\` — Stripe session or restore-code check. Never media.
-- \`/api/diag\` and \`/api/recover\` — on-device shell repair. Recover never touches IndexedDB.
 
 See [Privacy](/privacy) and [About](/about).
 `,

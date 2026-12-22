@@ -4,7 +4,7 @@
  * meaningfully FASTER than realtime — the element-pump path is paced at 1×
  * playback, so wall time below total clip duration proves the VideoDecoder
  * pipeline carried the frames.
- * Run: node scripts/probe-fast-export.mjs   (starts its own vite dev server)
+ * Run: node scripts/probe-fast-export.mjs   (starts its own Kody preview)
  */
 import { chromium } from 'playwright'
 import { spawn, spawnSync, execFileSync } from 'node:child_process'
@@ -34,8 +34,8 @@ for (const rate of new Set(CLIP_RATES)) {
   ])
 }
 
-// Dev server: probes that import /src modules in-page need vite transforms.
-const dev = spawn('npm', ['run', 'dev', '--', '--host', '127.0.0.1', '--port', String(PORT)], {
+// The test preview exposes the fixture exports used to seed projects.
+const dev = spawn('node', ['tests/fixtures/kody-preview.mjs', '--port', String(PORT)], {
   cwd: process.cwd(),
   stdio: ['ignore', 'pipe', 'pipe'],
 })
@@ -83,7 +83,7 @@ try {
   // Seed a project with MP4 clips straight into IndexedDB.
   await page.evaluate(
     async ({ rates, clipMs }) => {
-      const { createProject, addClip, setOnboardingDismissed } = await import('/src/lib/storage.ts')
+      const { createProject, addClip, setOnboardingDismissed } = (await import(document.querySelector('#kody-client').src)).storage
       await setOnboardingDismissed(true)
       const project = await createProject('Fast export probe')
       const blobs = new Map()

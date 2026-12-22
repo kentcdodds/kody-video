@@ -1,0 +1,200 @@
+:root {
+  color-scheme: dark;
+  --bg-deep: #172126;
+  --bg: #2f3e46;
+  --bg-bottom: #10171a;
+  --ink: #f3f5f4;
+  --ink-muted: #b0b8bc;
+  --accent: #44d7a8;
+  --glow-accent: rgba(68, 215, 168, 0.2);
+  --glow-mist: rgba(176, 184, 188, 0.18);
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'DM Sans', 'Segoe UI', sans-serif;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --bg-deep: #dfeae4;
+    --bg: #eef5f1;
+    --bg-bottom: #cfdcd5;
+    --ink: #1a2824;
+    --ink-muted: #5a6d66;
+    --accent: #1f8a68;
+    --glow-accent: rgba(31, 138, 104, 0.18);
+    --glow-mist: rgba(95, 133, 117, 0.16);
+  }
+}
+/* Must match global.css from first paint — otherwise the desktop
+   phone frame reflows when border-box arrives (large CLS). */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  /* Reserve scrollbar space so desktop overflow:auto cannot shift the
+     centered #root when the SPA paints taller content. */
+  scrollbar-gutter: stable;
+  /* Solid color first so a standalone launch never shows the UA
+     default white page while the gradient/image assets settle. */
+  background-color: #2f3e46;
+}
+html,
+body,
+#root,
+#app {
+  margin: 0;
+  min-height: 100%;
+  height: 100%;
+}
+#root {
+  width: min(480px, 100%);
+}
+body {
+  font-family: var(--font-body);
+  color: var(--ink);
+  background:
+    radial-gradient(120% 80% at 10% -10%, var(--glow-accent), transparent 55%),
+    radial-gradient(90% 70% at 100% 0%, var(--glow-mist), transparent 50%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 58%, var(--bg-bottom) 100%);
+  /* After the shorthand so a missing/hung gradient cannot fall through
+     to the UA white page (iOS standalone splash). */
+  background-color: #2f3e46;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+@media (prefers-color-scheme: light) {
+  html,
+  body {
+    background-color: #eef5f1;
+  }
+}
+#root {
+  position: relative;
+  max-width: 480px;
+  margin-left: auto;
+  margin-right: auto;
+}
+/* Below #app (z-index 1) so in-app overlays (e.g. the update toast)
+   can paint above the LCP brand. Transparent #app regions still let
+   this hero show through on the home route. */
+#boot-hero {
+  position: absolute;
+  top: calc(12px + var(--safe-top));
+  left: 0;
+  right: 0;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  pointer-events: none;
+}
+#boot-hero .brand-hero-art {
+  width: 96px;
+  height: 96px;
+  margin: 0 0 4px;
+  border-radius: 24px;
+  background: rgba(243, 245, 244, 0.06);
+  display: block;
+}
+#boot-hero .brand {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-size: clamp(1.65rem, 7vw, 2.1rem);
+  line-height: 0.95;
+  margin: 0;
+}
+#boot-hero .brand span {
+  color: var(--accent);
+}
+#boot-hero .lede {
+  margin: 4px 0 0;
+  color: var(--ink-muted);
+  font-size: 0.86rem;
+  line-height: 1.3;
+}
+/* Hide the HTML boot hero only once a route has painted real chrome.
+   data-route=app used to flip at navigation time and left a blank
+   #app over a hidden hero (installed PWAs looked empty while the
+   lazy chunk and IndexedDB caught up). */
+html:has(.project-screen) #boot-hero,
+html:has(.about-screen) #boot-hero {
+  display: none;
+}
+/* Landscape viewports (turned phones, desktop-ish windows): the SPA
+   paints the hero inside its two-pane home layout — the top-centered
+   boot hero would sit in the wrong place. */
+@media (orientation: landscape) {
+  #boot-hero {
+    display: none;
+  }
+}
+/* Shell width by layout mode — must mirror global.css (the attribute
+   is set by the pre-paint script below, so the frame never jumps when
+   the full stylesheet arrives). 'adaptive' (home/static pages) widens
+   on landscape viewports; 'wide' (landscape projects) always;
+   'narrow' (portrait projects) widens when the viewport is landscape
+   so chrome can use the side gutters. */
+html[data-shell='wide'] #root,
+html[data-shell='wide'] .app-shell {
+  width: 100%;
+  max-width: none;
+}
+@media (orientation: landscape) {
+  html[data-shell='adaptive'] #root,
+  html[data-shell='adaptive'] .app-shell,
+  html[data-shell='narrow'] #root,
+  html[data-shell='narrow'] .app-shell {
+    width: 100%;
+    max-width: none;
+  }
+}
+@media (min-width: 720px) and (orientation: landscape) and (pointer: fine) {
+  html[data-shell='adaptive'] #root,
+  html[data-shell='wide'] #root,
+  html[data-shell='narrow'] #root {
+    width: min(1200px, calc(100% - 48px));
+  }
+}
+/* Desktop: SPA paints the hero. Reserve the phone-chrome frame here so
+   applying the full stylesheet does not shift the whole page (CLS).
+   Fine pointers only — a phone turned sideways is also ≥720px wide,
+   and held devices must stay full-bleed (match global.css). */
+@media (min-width: 720px) and (pointer: fine) {
+  body {
+    overflow: auto;
+    /* Must match global.css: BFC keeps #root margins from collapsing
+       through the 100%-tall body (phantom scroll below the fold). */
+    display: flow-root;
+  }
+  #boot-hero {
+    display: none;
+  }
+  #root {
+    margin-top: 24px;
+    margin-bottom: 24px;
+    height: min(920px, calc(100dvh - 48px));
+    /* Must match global.css: without this the base min-height: 100%
+       wins and the frame's bottom edge falls below the fold. */
+    min-height: 0;
+    border-radius: 28px;
+    /* Match full stylesheet: reserve border box so 1px border + shadow
+       cannot reflow the frame after CSS arrives. */
+    border: 1px solid rgba(243, 245, 244, 0.16);
+    overflow: hidden;
+  }
+}
+@media (min-width: 720px) and (pointer: fine) and (prefers-color-scheme: light) {
+  #root {
+    border-color: rgba(26, 40, 36, 0.12);
+  }
+}
+#app {
+  position: relative;
+  z-index: 1;
+}

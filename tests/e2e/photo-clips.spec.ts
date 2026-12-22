@@ -40,12 +40,12 @@ async function seedPhotoProject(
   await gotoHome(page)
   const projectId = await page.evaluate(
     async ({ durationMs, videoClips }) => {
-      const storage = await import('/src/lib/storage.ts')
-      const thumbs = await import('/src/lib/thumbs.ts')
-      const { makeTestImageBlob } = await import('/src/lib/testing/make-test-image.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
+      const thumbs = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).thumbs
+      const { makeTestImageBlob } = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).testImage
       const project = await storage.createProject('Photo project')
       if (videoClips > 0) {
-        const { makeTestClipBlob } = await import('/src/lib/testing/make-test-clip.ts')
+        const { makeTestClipBlob } = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).testClip
         const blob = await makeTestClipBlob(1500)
         for (let i = 0; i < videoClips; i += 1) {
           const clip = await storage.addClip({
@@ -98,7 +98,7 @@ test.describe('photo clips on the timeline', () => {
     await expect(photoTile.locator('.clip-dur')).toHaveText('3.0s')
 
     const stored = await page.evaluate(async () => {
-      const storage = await import('/src/lib/storage.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
       const projects = await storage.listProjects()
       const clips = await storage.getClipMetasForProject(projects[0]!.id)
       const photo = clips.find((clip: { kind?: string }) => clip.kind === 'image')
@@ -133,7 +133,7 @@ test.describe('photo clips on the timeline', () => {
 
     await expect(page.locator('.clip-thumb .clip-dur').first()).toHaveText('6.0s')
     const stored = await page.evaluate(async () => {
-      const storage = await import('/src/lib/storage.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
       const projects = await storage.listProjects()
       const clips = await storage.getClipMetasForProject(projects[0]!.id)
       return { durationMs: clips[0]!.durationMs, trimEndMs: clips[0]!.trimEndMs }
@@ -161,7 +161,7 @@ test.describe('photo clips on the timeline', () => {
     await strip.getByRole('button', { name: 'Done' }).click()
 
     const durationMs = await page.evaluate(async () => {
-      const storage = await import('/src/lib/storage.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
       const projects = await storage.listProjects()
       const clips = await storage.getClipMetasForProject(projects[0]!.id)
       return clips[0]!.durationMs
@@ -241,10 +241,10 @@ test.describe('photo clips on the timeline', () => {
     await gotoHome(page)
 
     const measured = await page.evaluate(async () => {
-      const storage = await import('/src/lib/storage.ts')
-      const { exportProject } = await import('/src/lib/export/index.ts')
-      const { makeTestClipBlob } = await import('/src/lib/testing/make-test-clip.ts')
-      const { makeTestImageBlob } = await import('/src/lib/testing/make-test-image.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
+      const { exportProject } = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).exportVideo
+      const { makeTestClipBlob } = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).testClip
+      const { makeTestImageBlob } = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).testImage
 
       const project = await storage.createProject()
       await storage.addClip({
@@ -270,7 +270,7 @@ test.describe('photo clips on the timeline', () => {
 
       // The exported audio track spans the whole film (photos contribute
       // silence), so its decoded length measures the output duration.
-      const { decodeBackgroundAudio } = await import('/src/lib/export/shared.ts')
+      const { decodeBackgroundAudio } = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).exportShared
       const decoded = await decodeBackgroundAudio(result.blob, 48000)
       return {
         durationSec: decoded ? decoded.duration : null,

@@ -1,0 +1,13 @@
+import '../../src/main'
+
+export * as captureDiagnostics from '../../src/lib/capture-diagnostics'
+export * as entitlement from '../../src/lib/entitlement'
+export * as exportVideo from '../../src/lib/export'
+export * as opfs from '../../src/lib/export/opfs'
+export * as exportShared from '../../src/lib/export/shared'
+export * as storageSpace from '../../src/lib/storage-space'
+export * as storage from '../../src/lib/storage'
+export * as takeCadence from '../../src/lib/take-cadence'
+export * as testClip from '../../src/lib/testing/make-test-clip'
+export * as testImage from '../../src/lib/testing/make-test-image'
+export * as thumbs from '../../src/lib/thumbs'

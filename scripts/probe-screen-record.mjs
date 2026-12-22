@@ -1,7 +1,7 @@
 /**
  * Screen recording probe (desktop Chromium): the monitor button captures the
  * tab via getDisplayMedia and appends the take as a regular clip.
- * Run: npm run build && node scripts/probe-screen-record.mjs
+ * Run: node scripts/probe-screen-record.mjs
  */
 import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
@@ -11,7 +11,7 @@ const PORT = 4187
 const BASE = `http://127.0.0.1:${PORT}`
 const preview = spawn(
   'npm',
-  ['run', 'preview', '--', '--host', '127.0.0.1', '--port', String(PORT)],
+  ['run', 'dev', '--', '--port', String(PORT)],
   { cwd: process.cwd(), stdio: ['ignore', 'pipe', 'pipe'] },
 )
 async function waitForServer(url) {

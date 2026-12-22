@@ -1,3 +1,4 @@
+import { appHref, appPathname } from '../lib/app-url'
 import type { Handle } from 'remix/component'
 import { on } from 'remix/component'
 import { EditorScreen } from '../components/editor-screen'
@@ -244,7 +245,7 @@ export function ProjectPage(handle: Handle<ProjectPageProps>) {
    * `props.projectId` only catches up on the router's next render — a
    * mutation's immediate refresh must follow the URL, never a stale id. */
   const currentProjectId = () => {
-    const match = window.location.pathname.match(/^\/project\/([^/]+)/)
+    const match = appPathname().match(/^\/project\/([^/]+)/)
     return match?.[1] ?? props.projectId
   }
 
@@ -781,7 +782,7 @@ export function ProjectPage(handle: Handle<ProjectPageProps>) {
         <div className="screen">
           <div className="error-banner">{data.error ?? 'Project missing'}</div>
           <div style={{ marginTop: '16px' }}>
-            <a className="btn btn-secondary" href="/">
+            <a className="btn btn-secondary" href={appHref('/')}>
               Back home
             </a>
           </div>

@@ -10,6 +10,7 @@ import {
   Output,
   UnsupportedInputFormatError,
 } from 'mediabunny'
+import { assetHref } from '../app-url'
 import { reportError } from '../error-reporting'
 import type { ProjectOrientation } from '../types'
 import { VIDEO_LONG_EDGE, VIDEO_SHORT_EDGE } from '../video-quality'
@@ -983,7 +984,7 @@ export function loadWatermarkImage(): Promise<HTMLImageElement | null> {
     const image = new Image()
     image.onload = () => resolve(image)
     image.onerror = () => resolve(null)
-    image.src = '/pwa-192.png'
+    image.src = assetHref('/pwa-192.png')
   })
 }
 

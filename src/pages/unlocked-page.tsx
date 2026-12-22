@@ -1,3 +1,4 @@
+import { appHref } from '../lib/app-url'
 import type { Handle } from 'remix/component'
 import { on, ref } from 'remix/component'
 import { IconBack } from '../components/icons'
@@ -94,7 +95,7 @@ export function UnlockedPage(handle: Handle<UnlockedPageProps>) {
   return () => (
     <div className="screen about-screen receive-screen">
       <div className="about-top">
-        <a href="/" className="btn-icon" aria-label="Back to projects">
+        <a href={appHref('/')} className="btn-icon" aria-label="Back to projects">
           <IconBack />
         </a>
         <strong>Unlock Plus</strong>
@@ -183,7 +184,7 @@ export function UnlockedPage(handle: Handle<UnlockedPageProps>) {
             >
               Add another device
             </button>
-            <a className="btn btn-primary" href="/">
+            <a className="btn btn-primary" href={appHref('/')}>
               Start creating
             </a>
           </div>

@@ -1,3 +1,4 @@
+import { appHref } from '../lib/app-url'
 import type { Handle } from 'remix/component'
 import { on } from 'remix/component'
 import * as Popover from '@remix-run/ui/popover'
@@ -84,7 +85,7 @@ export function StorageMeter(handle: Handle<StorageMeterProps>) {
             }}
             onChange={handle.props.onVideoQualityChange}
           />
-          <a href="/about#video-quality">More on About</a>
+          <a href={appHref('/about#video-quality')}>More on About</a>
         </div>
       </Popover.Context>
     )

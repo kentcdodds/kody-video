@@ -24,7 +24,7 @@ export async function saveScreenshot(
 export async function gotoHome(page: Page): Promise<void> {
   await page.goto('/')
   await page.evaluate(async () => {
-    const storage = await import('/src/lib/storage.ts')
+    const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
     await storage.setOnboardingDismissed(true)
   })
 }
@@ -60,7 +60,7 @@ export async function waitForCameraReady(page: Page): Promise<void> {
 
 export async function totalClipCount(page: Page): Promise<number> {
   return page.evaluate(async () => {
-    const storage = await import('/src/lib/storage.ts')
+    const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
     const projects = await storage.listProjects()
     let total = 0
     for (const project of projects) {
@@ -141,9 +141,9 @@ export async function seedProject(
   await gotoHome(page)
   const projectId = await page.evaluate(
     async ({ clips, clipMs, name, location, size }) => {
-      const storage = await import('/src/lib/storage.ts')
-      const thumbs = await import('/src/lib/thumbs.ts')
-      const { makeTestClipBlob } = await import('/src/lib/testing/make-test-clip.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
+      const thumbs = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).thumbs
+      const { makeTestClipBlob } = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).testClip
       const project = await storage.createProject(name)
       const blob = await makeTestClipBlob(clipMs, undefined, size)
       for (let i = 0; i < clips; i += 1) {
@@ -186,7 +186,7 @@ export async function openSeededProject(
 /** Unlock Kody Video Plus (6 projects, no watermark) straight in storage. */
 export async function unlockPlus(page: Page): Promise<void> {
   await page.evaluate(async () => {
-    const entitlement = await import('/src/lib/entitlement.ts')
+    const entitlement = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).entitlement
     await entitlement.markWatermarkRemoved('cs_test_e2e')
   })
 }

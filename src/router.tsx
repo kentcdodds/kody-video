@@ -1,5 +1,6 @@
 import { createMultiMatcher } from 'remix/route-pattern/match'
 import type { Handle, RemixNode } from 'remix/component'
+import { appHref, appPathname, isAppPath } from './lib/app-url'
 
 /**
  * Minimal client-side router for a pure SPA.
@@ -20,7 +21,10 @@ function notify() {
 }
 
 export function navigate(to: string, options: { replace?: boolean } = {}): void {
-  const destination = new URL(to, window.location.href)
+  changeLocation(new URL(appHref(to), window.location.href), options.replace)
+}
+
+function changeLocation(destination: URL, replace = false): void {
   if (destination.origin !== window.location.origin) {
     window.location.assign(destination.toString())
     return
@@ -28,7 +32,7 @@ export function navigate(to: string, options: { replace?: boolean } = {}): void 
   const nextPath = `${destination.pathname}${destination.search}${destination.hash}`
   const currentPath = `${window.location.pathname}${window.location.search}${window.location.hash}`
   if (nextPath === currentPath) return
-  if (options.replace) {
+  if (replace) {
     window.history.replaceState({}, '', nextPath)
   } else {
     window.history.pushState({}, '', nextPath)
@@ -46,7 +50,7 @@ function shouldInterceptClick(event: MouseEvent, anchor: HTMLAnchorElement): boo
   const href = anchor.getAttribute('href')
   if (!href || href.startsWith('#')) return false
   const destination = new URL(anchor.href, window.location.href)
-  return destination.origin === window.location.origin
+  return destination.origin === window.location.origin && isAppPath(destination.pathname)
 }
 
 function installIntercepts() {
@@ -57,7 +61,7 @@ function installIntercepts() {
     if (!anchor || !shouldInterceptClick(event, anchor)) return
     event.preventDefault()
     const destination = new URL(anchor.href, window.location.href)
-    navigate(`${destination.pathname}${destination.search}${destination.hash}`)
+    changeLocation(destination)
   })
   window.addEventListener('popstate', notify)
 }
@@ -80,7 +84,9 @@ export function Router(handle: Handle<RouterProps>) {
   onNavigate(handle, () => void handle.update())
 
   return () => {
-    const match = matcher.match(new URL(window.location.href))
+    const url = new URL(window.location.href)
+    url.pathname = appPathname(url.pathname)
+    const match = matcher.match(url)
     if (!match) {
       // Unknown paths bounce home, like the old `*` route.
       handle.queueTask(() => navigate('/', { replace: true }))

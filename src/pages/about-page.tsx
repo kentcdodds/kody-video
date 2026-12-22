@@ -1,3 +1,4 @@
+import { appHref } from '../lib/app-url'
 import type { Handle } from 'remix/component'
 import { on } from 'remix/component'
 import { IconBack } from '../components/icons'
@@ -7,15 +8,6 @@ import { RestoreSheet } from '../components/restore-sheet'
 import { SharePlusSheet } from '../components/share-plus-sheet'
 import { UpsellSheet } from '../components/upsell-sheet'
 import { VideoQualityPicker } from '../components/video-quality-picker'
-import {
-  checkForUpdates,
-  fetchDeployedVersion,
-  getUpdateDiagnostics,
-  isRunningStale,
-  reconcileUpdateCheckResult,
-  type UpdateDiagEvent,
-} from '../lib/app-update'
-import { buildDateLabel, COMMIT_SHA, commitUrl, shortVersion } from '../lib/build-info'
 import { reportError } from '../lib/error-reporting'
 import { clearExportCache, estimateExportCacheBytes } from '../lib/export/export-cache'
 import { listRearCameras } from '../lib/media'
@@ -62,38 +54,6 @@ function reportProblemUrl(): string {
   return `https://github.com/kentcdodds/kody-video/issues/new?${params}`
 }
 
-function shortSha(sha: string | null): string {
-  if (!sha) return 'unknown'
-  return sha === 'dev' ? 'dev' : sha.slice(0, 7)
-}
-
-function formatDiagEvent(event: UpdateDiagEvent): string {
-  const time = new Date(event.at).toLocaleTimeString()
-  const bits = [time, event.phase]
-  if (event.reason) bits.push(event.reason)
-  if (event.claimed !== undefined) bits.push(event.claimed ? 'claimed' : 'no-claim')
-  return bits.join(' · ')
-}
-
-function updateDiagnosticsReport(
-  deployedCommit: string | null,
-  deployedKnown: boolean,
-): string | null {
-  const diag = getUpdateDiagnostics()
-  const stale = isRunningStale(deployedCommit ? { commit: deployedCommit } : null)
-  const activeWorker = diag.waiting || diag.installing
-  if (!stale && diag.events.length === 0 && !activeWorker) return null
-  if (!deployedKnown && diag.events.length === 0 && !activeWorker) return null
-  return [
-    `Running: ${shortSha(COMMIT_SHA)}`,
-    `Deployed: ${shortSha(deployedCommit)}`,
-    `Controller: ${diag.hasController ? 'yes' : 'no'}`,
-    `Waiting worker: ${diag.waiting ? 'yes' : 'no'}`,
-    `Installing worker: ${diag.installing ? 'yes' : 'no'}`,
-    ...diag.events.map(formatDiagEvent),
-  ].join('\n')
-}
-
 interface AboutData {
   storage: StorageSpace | null
   exportCacheBytes: number
@@ -133,16 +93,6 @@ async function loadAboutData(): Promise<AboutData> {
   }
 }
 
-type UpdateStatus = 'idle' | 'checking' | 'current' | 'updating' | 'downloading' | 'unavailable'
-
-const UPDATE_STATUS_LABEL: Record<Exclude<UpdateStatus, 'idle'>, string> = {
-  checking: 'Checking…',
-  current: "You're on the latest version.",
-  updating: 'Update found — reloading…',
-  downloading: 'Update found — still downloading. It will offer itself when ready.',
-  unavailable: "Couldn't check right now (offline, or not running from a deployment).",
-}
-
 /** Credits, inspiration, and the open-source pointer. */
 export function AboutPage(handle: Handle) {
   let data: AboutData = lastAboutData ?? {
@@ -156,7 +106,6 @@ export function AboutPage(handle: Handle) {
   let sharingPlus = false
   let upselling = false
   let restoring = false
-  let updateStatus: UpdateStatus = 'idle'
   let cacheStatus: string | null = null
   let clearingCache = false
   let reclaiming = false
@@ -165,8 +114,6 @@ export function AboutPage(handle: Handle) {
   let importing = false
   let importProgress: string | null = null
   let importError: string | null = null
-  let deployedCommit: string | null = null
-  let deployedKnown = false
 
   /** Same stale-load guard as home: an in-flight refresh must not overwrite
    * a quality pick that landed while settings were still loading. */
@@ -187,12 +134,6 @@ export function AboutPage(handle: Handle) {
   }
   refresh()
   let hashScrolled = false
-  void fetchDeployedVersion().then((deployed) => {
-    if (handle.signal.aborted) return
-    deployedCommit = deployed?.commit ?? null
-    deployedKnown = true
-    void handle.update()
-  })
 
   /**
    * On-device camera diagnostic: what the browser exposes varies wildly by
@@ -313,42 +254,6 @@ export function AboutPage(handle: Handle) {
     })()
   }
 
-  const onCheckForUpdates = () => {
-    if (updateStatus === 'checking' || updateStatus === 'updating') return
-    updateStatus = 'checking'
-    void handle.update()
-    void checkForUpdates()
-      .then((result) => {
-        const resolved = reconcileUpdateCheckResult(
-          result,
-          deployedCommit ? { commit: deployedCommit } : null,
-        )
-        switch (resolved) {
-          case 'updated':
-            // checkForUpdates already applied it; the page is about to reload.
-            updateStatus = 'updating'
-            return
-          case 'current':
-            updateStatus = 'current'
-            return
-          case 'downloading':
-            updateStatus = 'downloading'
-            return
-          case 'unavailable':
-            updateStatus = 'unavailable'
-            return
-          default: {
-            const exhaustive: never = resolved
-            throw new Error(`Unhandled update result: ${String(exhaustive)}`)
-          }
-        }
-      })
-      .catch(() => {
-        updateStatus = 'unavailable'
-      })
-      .finally(() => void handle.update())
-  }
-
   return () => {
     const { storage, exportCacheBytes, projectSizes, orphanBytes, plus, videoQuality } = data
     const breakdown = storage
@@ -377,13 +282,10 @@ export function AboutPage(handle: Handle) {
         window.scrollTo(0, 0)
       })
     }
-    const version = <code>{shortVersion()}</code>
-    const versionUrl = commitUrl()
-    const diagReport = updateDiagnosticsReport(deployedCommit, deployedKnown)
     return (
       <div className="screen about-screen">
         <div className="about-top">
-          <a href="/" className="btn-icon" aria-label="Back to projects">
+          <a href={appHref('/')} className="btn-icon" aria-label="Back to projects">
             <IconBack />
           </a>
           <strong>About</strong>
@@ -404,8 +306,8 @@ export function AboutPage(handle: Handle) {
               <p>
                 This device is unlocked. To use Plus on a second phone or computer, show a short
                 code and QR — the other device opens{' '}
-                <a href="/unlocked">kody.video/unlocked</a> (same idea as{' '}
-                <a href="/receive">kody.video/receive</a>). No Stripe receipt required.
+                <a href={appHref('/unlocked')}>kody.video/unlocked</a> (same idea as{' '}
+                <a href={appHref('/receive')}>kody.video/receive</a>). No Stripe receipt required.
               </p>
               <button
                 type="button"
@@ -624,7 +526,7 @@ export function AboutPage(handle: Handle) {
               <strong>Save backup</strong> on the home screen) — a safety net, and the way to move
               a project between devices. Plus can also <strong>Send to device</strong> over the
               local network (the other device opens{' '}
-              <a href="/receive">kody.video/receive</a>). Restore a backup here, or drop the file
+              <a href={appHref('/receive')}>kody.video/receive</a>). Restore a backup here, or drop the file
               anywhere in the app:
             </p>
             <div className="about-import-row">
@@ -692,50 +594,11 @@ export function AboutPage(handle: Handle) {
           </section>
 
           <section className="about-section">
-            <h2>Version</h2>
-            <p>
-              {versionUrl ? (
-                <a href={versionUrl} target="_blank" rel="noreferrer noopener">
-                  {version}
-                </a>
-              ) : (
-                version
-              )}{' '}
-              · built {buildDateLabel()}
-              {' · '}
-              <button
-                type="button"
-                className="link-button"
-                disabled={updateStatus === 'checking' || updateStatus === 'updating'}
-                mix={on('click', onCheckForUpdates)}
-              >
-                Check for updates
-              </button>
-            </p>
-            {updateStatus !== 'idle' ? (
-              <p role="status" aria-live="polite">
-                {UPDATE_STATUS_LABEL[updateStatus]}
-              </p>
-            ) : null}
-            {deployedKnown && isRunningStale(deployedCommit ? { commit: deployedCommit } : null) ? (
-              <p role="status" aria-live="polite">
-                This screen is still on an older build than the server. Tap Check for updates.
-              </p>
-            ) : null}
-            {diagReport ? (
-              <details className="about-update-diag">
-                <summary>Update details</summary>
-                <pre className="camera-report">{diagReport}</pre>
-              </details>
-            ) : null}
-          </section>
-
-          <section className="about-section">
             <h2>Legal</h2>
             <p>
-              <a href="/privacy">Privacy</a>
+              <a href={appHref('/privacy')}>Privacy</a>
               {' · '}
-              <a href="/terms">Terms</a>
+              <a href={appHref('/terms')}>Terms</a>
             </p>
           </section>
         </div>

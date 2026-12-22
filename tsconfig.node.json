@@ -18,5 +18,5 @@
     "noUncheckedSideEffectImports": true,
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "vitest.config.ts", "scripts/vite-sync-api-plugin.ts"]
+  "include": ["vitest.config.ts"]
 }

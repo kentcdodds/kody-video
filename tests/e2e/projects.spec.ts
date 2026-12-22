@@ -45,7 +45,7 @@ test.describe('project slots', () => {
     expect(dialogAppeared).toBe(false)
 
     const clipsLeft = await page.evaluate(async () => {
-      const storage = await import('/src/lib/storage.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
       const db = await storage.getDb()
       return db.count('clips')
     })
@@ -73,7 +73,7 @@ test.describe('project slots', () => {
     // Import navigates straight into the restored project.
     await page.waitForURL(/\/project\//, { timeout: 30_000 })
     const restored = await page.evaluate(async () => {
-      const storage = await import('/src/lib/storage.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
       const projects = await storage.listProjects()
       if (projects.length !== 1) return null
       const clips = await storage.getClipMetasForProject(projects[0]!.id)
@@ -135,7 +135,7 @@ test.describe('project slots', () => {
 
     await page.waitForURL(/\/project\//, { timeout: 30_000 })
     const restored = await page.evaluate(async () => {
-      const storage = await import('/src/lib/storage.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
       const projects = await storage.listProjects()
       if (projects.length !== 1) return null
       const clips = await storage.getClipMetasForProject(projects[0]!.id)
@@ -156,7 +156,7 @@ test.describe('project slots', () => {
     await page.locator('.about-import input[type="file"]').setInputFiles(backupPath)
     await expect(page.locator('.error-banner')).toContainText(/free plan|limit/i)
     const projects = await page.evaluate(async () => {
-      const storage = await import('/src/lib/storage.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
       return (await storage.listProjects()).length
     })
     expect(projects).toBe(1)
@@ -166,7 +166,7 @@ test.describe('project slots', () => {
     await gotoHome(page)
     await unlockPlus(page)
     await page.evaluate(async () => {
-      const storage = await import('/src/lib/storage.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
       await storage.createProject('First')
       await new Promise((resolve) => setTimeout(resolve, 5))
       await storage.createProject('Second')

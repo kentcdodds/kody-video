@@ -26,7 +26,7 @@ async function seedReferencedExportCache(page: Page, sizeBytes: number): Promise
       await writable.write(new Uint8Array(size))
       await writable.close()
 
-      const storage = await import('/src/lib/storage.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
       const db = await storage.getDb()
       const settings = await storage.getSettings()
       await db.put('meta', {
@@ -91,7 +91,7 @@ test.describe('storage management', () => {
     await expect(page.getByText(/Cleared cached export files — freed/)).toBeVisible()
     await expect.poll(() => listExportCache(page)).toEqual([])
     const lastExport = await page.evaluate(async () => {
-      const storage = await import('/src/lib/storage.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
       return (await storage.getSettings()).lastExport ?? null
     })
     expect(lastExport).toBeNull()
@@ -113,7 +113,7 @@ test.describe('storage management', () => {
     await expect
       .poll(async () =>
         page.evaluate(async () => {
-          const storage = await import('/src/lib/storage.ts')
+          const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
           return (await storage.getSettings()).videoQuality ?? null
         }),
       )
@@ -159,7 +159,7 @@ test.describe('storage management', () => {
     await expect
       .poll(async () =>
         page.evaluate(async () => {
-          const storage = await import('/src/lib/storage.ts')
+          const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
           return (await storage.getSettings()).videoQuality ?? null
         }),
       )
@@ -192,7 +192,7 @@ test.describe('storage management', () => {
     await expect
       .poll(async () =>
         page.evaluate(async () => {
-          const storage = await import('/src/lib/storage.ts')
+          const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
           return (await storage.getSettings()).videoQuality ?? null
         }),
       )
@@ -216,8 +216,8 @@ test.describe('storage management', () => {
   test('home cards and About show how much space each project takes', async ({ page }) => {
     await seedProject(page, { clips: 2, name: 'Trip' })
     const size = await page.evaluate(async () => {
-      const storage = await import('/src/lib/storage.ts')
-      const { formatBytes } = await import('/src/lib/storage-space.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
+      const { formatBytes } = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storageSpace
       const [project] = await storage.listProjects()
       const bytes = (await storage.measureStorage()).projectBytes.get(project!.id) ?? 0
       return { bytes, label: formatBytes(bytes) }
@@ -235,7 +235,7 @@ test.describe('storage management', () => {
   test('About cleans up leftovers no project can reach', async ({ page }) => {
     const projectId = await seedProject(page, { clips: 1, name: 'Keeper' })
     await page.evaluate(async () => {
-      const storage = await import('/src/lib/storage.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
       const db = await storage.getDb()
       await db.put('media', {
         clipId: 'clip_orphan',
@@ -250,7 +250,7 @@ test.describe('storage management', () => {
     await expect(section.getByText(/Cleaned up leftovers — freed 3 MB/)).toBeVisible()
     await expect(row).toHaveCount(0)
     const clips = await page.evaluate(async (id) => {
-      const storage = await import('/src/lib/storage.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
       return (await storage.getClipsForProject(id)).length
     }, projectId)
     expect(clips).toBe(1)
@@ -268,7 +268,7 @@ test.describe('storage management', () => {
       const page = context.pages()[0] ?? (await context.newPage())
       await page.goto(baseURL)
       const growth = await page.evaluate(async () => {
-        const storage = await import('/src/lib/storage.ts')
+        const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
         const usage = async () => (await navigator.storage.estimate()).usage ?? 0
         const project = await storage.createProject('Quota')
         const clip = await storage.addClip({
@@ -301,7 +301,7 @@ test.describe('storage management', () => {
 
     await expect.poll(() => listExportCache(page)).toEqual([])
     const lastExport = await page.evaluate(async () => {
-      const storage = await import('/src/lib/storage.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
       return (await storage.getSettings()).lastExport ?? null
     })
     expect(lastExport).toBeNull()

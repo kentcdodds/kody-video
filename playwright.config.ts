@@ -63,11 +63,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    // Dev server (not preview): specs seed state by importing /src modules
-    // in-page, which needs vite transforms.
-    command: `npm run dev -- --host 127.0.0.1 --port ${PORT}`,
+    command: `node tests/fixtures/kody-preview.mjs --port ${PORT}`,
     url: `http://127.0.0.1:${PORT}`,
     reuseExistingServer: !process.env.CI,
-    timeout: 30_000,
+    timeout: 90_000,
   },
 })

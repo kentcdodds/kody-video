@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { onRequest } from '../../functions/_middleware'
+import { createApp } from '../server/app'
+import { memorySyncKv } from './sync-rooms'
 import {
   agentMarkdownResponse,
   pageIdForPath,
   prefersMarkdown,
   renderAgentMarkdown,
-} from '../../functions/lib/agent-markdown'
+} from '../server/agent-markdown'
 
 function request(path: string, init?: RequestInit) {
   return new Request(`https://kody.video${path}`, init)
@@ -88,20 +89,40 @@ describe('agentMarkdownResponse', () => {
   })
 })
 
-describe('pages middleware', () => {
-  it('passes unrelated requests through', async () => {
-    const next = async () => new Response('spa', { status: 200 })
-    const passed = await onRequest({
-      request: request('/project/abc'),
-      next,
-    })
-    expect(await passed.text()).toBe('spa')
+describe('Kody package app', () => {
+  const app = createApp({
+    context: () => ({
+      appBasePath: '/kody-video',
+      assetBasePath: '/kody-video/_assets',
+      clientModuleUrl: '/kody-video/_assets/client.test.js',
+    }),
+    storage: memorySyncKv(),
+  })
 
-    const markdown = await onRequest({
-      request: request('/privacy', { headers: { accept: 'text/markdown' } }),
-      next,
-    })
+  it('passes unrelated requests through', async () => {
+    const passed = await app.fetch(request('/project/abc'))
+    expect(passed.status).toBe(200)
+    const html = await passed.text()
+    expect(html).toContain('data-app-base="/kody-video"')
+    expect(html).toContain('data-shell="narrow"')
+    expect(html).toContain('src="/kody-video/_assets/client.test.js"')
+    expect(html).toContain('href="/kody-video/_assets/styles/global.css"')
+
+    const markdown = await app.fetch(request('/privacy', { headers: { accept: 'text/markdown' } }))
     expect(markdown.headers.get('content-type')).toContain('text/markdown')
     expect(await markdown.text()).toContain('# Privacy')
+  })
+
+  it('does not serve HTML for missing modules or API endpoints', async () => {
+    expect((await app.fetch(request('/_assets/missing.js'))).status).toBe(404)
+    expect((await app.fetch(request('/api/missing'))).status).toBe(404)
+    expect((await app.fetch(request('/about', { method: 'HEAD' }))).body).toBeNull()
+  })
+
+  it('routes project pairing to expiring storage', async () => {
+    const response = await app.fetch(request('/api/sync/rooms', { method: 'POST' }))
+    expect(response.status).toBe(201)
+    const { code } = await response.json()
+    expect((await app.fetch(request(`/api/sync/rooms/${code}`))).status).toBe(200)
   })
 })

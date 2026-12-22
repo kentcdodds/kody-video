@@ -1,10 +1,11 @@
 /**
  * Verifies the iOS Share → Add to Home Screen hint: shows for iPhone Safari
  * UAs, dismisses permanently, and stays hidden for Android/standalone.
- * Run: node scripts/probe-install-hint.mjs (needs `npm run build` first)
+ * Run: node scripts/probe-install-hint.mjs
  */
 import { chromium } from 'playwright'
-import { preview } from 'vite'
+import { spawn } from 'node:child_process'
+import { setTimeout as sleep } from 'node:timers/promises'
 
 const IOS_SAFARI_UA =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1'
@@ -13,8 +14,15 @@ const IOS_WEBVIEW_UA =
 const ANDROID_UA =
   'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36'
 
-const server = await preview({ preview: { port: 4183 } })
-const base = 'http://localhost:4183'
+const base = 'http://127.0.0.1:4183'
+const server = spawn('npm', ['run', 'dev', '--', '--port', '4183'], { detached: true, stdio: 'inherit' })
+const stop = () => { try { process.kill(-server.pid, 'SIGTERM') } catch {} }
+process.once('exit', stop)
+for (let i = 0; ; i++) {
+  if (await fetch(base).then((res) => res.ok).catch(() => false)) break
+  if (i >= 90) throw new Error('Kody preview did not start')
+  await sleep(1000)
+}
 const browser = await chromium.launch()
 const failures = []
 
@@ -63,7 +71,7 @@ if (await hintVisible(IOS_SAFARI_UA, { standalone: true })) {
 }
 
 await browser.close()
-await server.close()
+stop()
 
 if (failures.length > 0) {
   console.error('FAIL:\n- ' + failures.join('\n- '))

@@ -1,6 +1,6 @@
 /**
  * Manual UX smoke for Kody Video (no real camera required).
- * Boots vite preview, then walks the core OK Video flow with a fake camera:
+ * Boots Kody dev, then walks the core flow with a fake camera:
  * create project → hold-to-record clips → editor/trim → export → playback.
  */
 import { chromium } from 'playwright'
@@ -8,10 +8,10 @@ import { spawn } from 'node:child_process'
 import { setTimeout as sleep } from 'node:timers/promises'
 
 const PORT = 4173
-const BASE = `http://127.0.0.1:${PORT}`
+const BASE = process.env.SMOKE_BASE_URL || `http://127.0.0.1:${PORT}`
 const SHOTS = process.env.SMOKE_SHOTS_DIR || ''
 
-async function waitForServer(url, attempts = 40) {
+async function waitForServer(url, attempts = 360) {
   for (let i = 0; i < attempts; i += 1) {
     try {
       const res = await fetch(url)
@@ -25,9 +25,10 @@ async function waitForServer(url, attempts = 40) {
 }
 
 function startPreview() {
-  const child = spawn('npm', ['run', 'preview', '--', '--host', '127.0.0.1', '--port', String(PORT)], {
+  const child = spawn('npm', ['run', 'dev', '--', '--port', String(PORT)], {
     cwd: process.cwd(),
-    stdio: ['ignore', 'pipe', 'pipe'],
+    stdio: 'inherit',
+    detached: true,
   })
   return child
 }
@@ -47,7 +48,7 @@ async function shot(page, name) {
   await page.screenshot({ path: `${SHOTS}/${name}.png` }).catch(() => undefined)
 }
 
-const preview = startPreview()
+const preview = process.env.SMOKE_BASE_URL ? null : startPreview()
 try {
   await waitForServer(BASE)
 
@@ -71,13 +72,13 @@ try {
   const pageErrors = []
   page.on('pageerror', (err) => pageErrors.push(String(err)))
   page.on('console', (msg) => {
-    if (msg.type() === 'error') pageErrors.push(msg.text())
+    if (msg.type() === 'error') pageErrors.push(`${msg.text()} (${msg.location().url})`)
   })
 
   // --- Home: branding + six slots ---
   await page.goto(BASE, { waitUntil: 'networkidle' })
   const title = await page.title()
-  // Boot hero + React home spacer both render h1.brand on mobile viewports.
+  // The boot hero paints before the client renders the slots.
   const brand = await page.locator('#boot-hero h1.brand').innerText()
   if (title.includes('Kody') && brand.toLowerCase().includes('kody')) {
     pass('home branding', `${title} / ${brand.replace(/\n/g, ' ')}`)
@@ -85,6 +86,7 @@ try {
     fail('home branding', `${title} / ${brand}`)
   }
 
+  await page.locator('.project-slot').first().waitFor()
   const slotCount = await page.locator('.project-slot').count()
   if (slotCount === 6) pass('six project slots', String(slotCount))
   else fail('six project slots', `found ${slotCount}`)
@@ -449,10 +451,11 @@ try {
   }
 
   await page.goto(BASE, { waitUntil: 'networkidle' })
-  await sleep(1000)
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller))
   await context.setOffline(true)
   await page.reload({ waitUntil: 'domcontentloaded' }).catch(() => null)
-  const offlineBrand = await page.locator('h1.brand').count()
+  const offlineBrand = await page.locator('.project-slot').first().waitFor()
+    .then(() => true, () => false)
   if (offlineBrand) pass('offline reload still shows shell')
   else fail('offline reload still shows shell')
   await context.setOffline(false)
@@ -496,7 +499,9 @@ try {
 } catch (err) {
   fail('smoke runner', err instanceof Error ? err.message : String(err))
 } finally {
-  preview.kill('SIGKILL')
+  if (preview?.pid) {
+    try { process.kill(-preview.pid, 'SIGTERM') } catch {}
+  }
 }
 
 const failed = results.filter((r) => !r.ok)

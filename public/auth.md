@@ -24,6 +24,5 @@ Restore on another device from the device that already has Plus: About → **Use
 - `/api/sync` — short-lived send-to-device matchmaking (room code + WebRTC descriptions). Never media.
 - `/api/restore-codes` — short-lived Plus restore codes (session id only, 30 minutes).
 - `/api/verify-purchase` — Stripe session or restore-code check. Never media.
-- `/api/diag` and `/api/recover` — on-device shell repair. Recover never touches IndexedDB.
 
 See [Privacy](/privacy) and [About](/about).

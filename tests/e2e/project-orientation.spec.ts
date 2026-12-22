@@ -22,7 +22,7 @@ test.describe('project orientation', () => {
     const projectId = await seedProject(page, { clips: 2 })
     await unlockPlus(page)
     await page.evaluate(async (id) => {
-      const storage = await import('/src/lib/storage.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
       await storage.setProjectOrientation(id, 'landscape')
     }, projectId)
     await page.goto(`/project/${projectId}`)
@@ -115,7 +115,7 @@ test.describe('project orientation', () => {
     await recordClip(page)
 
     const orientation = await page.evaluate(async () => {
-      const storage = await import('/src/lib/storage.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
       return (await storage.listProjects())[0]?.orientation
     })
     expect(orientation).toBeUndefined()
@@ -129,7 +129,7 @@ test.describe('project orientation', () => {
     const projectId = await seedProject(page, { clips: 1 })
     await unlockPlus(page)
     await page.evaluate(async (id) => {
-      const storage = await import('/src/lib/storage.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
       await storage.setProjectOrientation(id, 'landscape')
     }, projectId)
     await page.goto(`/project/${projectId}`)
@@ -144,8 +144,8 @@ test.describe('project orientation', () => {
       .poll(
         () =>
           page.evaluate(async () => {
-            const storage = await import('/src/lib/storage.ts')
-            const opfs = await import('/src/lib/export/opfs.ts')
+            const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
+            const opfs = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).opfs
             const last = (await storage.getSettings()).lastExport
             if (!last) return null
             const file = await opfs.readOpfsFile(last.opfsName)

@@ -1,0 +1,17 @@
+{
+  "name": "Kody Video",
+  "short_name": "Kody Video",
+  "description": "Hold anywhere to record clips. Projects stay on your device.",
+  "id": "../",
+  "start_url": "../",
+  "scope": "../",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#2F3E46",
+  "background_color": "#2F3E46",
+  "icons": [
+    { "src": "pwa-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "pwa-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "pwa-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

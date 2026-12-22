@@ -1,7 +1,7 @@
 /**
  * Silent-mic warning probe: recording with a silent fake mic must show the
  * "Mic isn't picking up sound" pill; Chromium's default fake mic (a tone)
- * must not. Run: npm run build && node scripts/probe-mic-monitor.mjs
+ * must not. Run: node scripts/probe-mic-monitor.mjs
  */
 import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
@@ -12,7 +12,7 @@ const PORT = 4188
 const BASE = `http://127.0.0.1:${PORT}`
 const preview = spawn(
   'npm',
-  ['run', 'preview', '--', '--host', '127.0.0.1', '--port', String(PORT)],
+  ['run', 'dev', '--', '--port', String(PORT)],
   { cwd: process.cwd(), stdio: ['ignore', 'pipe', 'pipe'] },
 )
 async function waitForServer(url) {

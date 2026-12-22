@@ -1,3 +1,4 @@
+import { appHref } from '../lib/app-url'
 import type { Handle } from 'remix/component'
 import { on } from 'remix/component'
 import { IconBack } from '../components/icons'
@@ -130,7 +131,7 @@ export function ReceivePage(handle: Handle<ReceivePageProps>) {
   return () => (
     <div className="screen about-screen receive-screen">
       <div className="about-top">
-        <a href="/" className="btn-icon" aria-label="Back to projects">
+        <a href={appHref('/')} className="btn-icon" aria-label="Back to projects">
           <IconBack />
         </a>
         <strong>Receive</strong>
@@ -187,10 +188,10 @@ export function ReceivePage(handle: Handle<ReceivePageProps>) {
         ) : null}
         {phase === 'failed' ? (
           <div className="sheet-actions receive-actions">
-            <a className="btn btn-ghost" href="/receive">
+            <a className="btn btn-ghost" href={appHref('/receive')}>
               Try another code
             </a>
-            <a className="btn btn-primary" href="/about">
+            <a className="btn btn-primary" href={appHref('/about')}>
               Import a backup
             </a>
           </div>

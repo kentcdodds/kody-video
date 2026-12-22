@@ -13,9 +13,9 @@ async function seedProjectWithAudioOnlyClip(page: Page): Promise<string> {
   const audioOnlyBase64 = (await readFile(AUDIO_ONLY_MP4)).toString('base64')
   await gotoHome(page)
   return page.evaluate(async (base64) => {
-    const storage = await import('/src/lib/storage.ts')
-    const thumbs = await import('/src/lib/thumbs.ts')
-    const { makeTestClipBlob } = await import('/src/lib/testing/make-test-clip.ts')
+    const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
+    const thumbs = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).thumbs
+    const { makeTestClipBlob } = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).testClip
     const project = await storage.createProject()
     const good = await makeTestClipBlob(1500)
     const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0))

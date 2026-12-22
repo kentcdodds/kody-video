@@ -74,7 +74,7 @@ async function setSlider(page: Page, ariaLabel: string | RegExp, value: number):
 
 async function storedAudio(page: Page) {
   return page.evaluate(async () => {
-    const storage = await import('/src/lib/storage.ts')
+    const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
     const projects = await storage.listProjects()
     const audio = await storage.getProjectAudio(projects[0]!.id)
     return audio
@@ -111,7 +111,7 @@ async function storedClipVolumes(
   page: Page,
 ): Promise<Array<{ clipVolume: number | null; musicVolume: number | null }>> {
   return page.evaluate(async () => {
-    const storage = await import('/src/lib/storage.ts')
+    const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
     const projects = await storage.listProjects()
     const clips = await storage.getClipMetasForProject(projects[0]!.id)
     return clips.map((clip: { clipVolume?: number; musicVolume?: number }) => ({
@@ -148,7 +148,7 @@ test.describe('background music', () => {
       .poll(
         () =>
           page.evaluate(async () => {
-            const storage = await import('/src/lib/storage.ts')
+            const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
             const projects = await storage.listProjects()
             const clips = await storage.getClipMetasForProject(projects[0]!.id)
             return clips.every(
@@ -339,9 +339,9 @@ test.describe('background music', () => {
     await openPlusEditorWithClips(page, 2)
 
     const measured = await page.evaluate(async () => {
-      const storage = await import('/src/lib/storage.ts')
-      const { exportProject } = await import('/src/lib/export/index.ts')
-      const { decodeBackgroundAudio } = await import('/src/lib/export/shared.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
+      const { exportProject } = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).exportVideo
+      const { decodeBackgroundAudio } = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).exportShared
 
       const project = (await storage.listProjects())[0]!
       const clips = await storage.getClipsForProject(project.id)

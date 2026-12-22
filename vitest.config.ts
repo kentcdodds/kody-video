@@ -10,7 +10,7 @@ export default defineConfig({
   },
   test: {
     // Unit tests only — tests/e2e belongs to Playwright.
-    include: ['src/**/*.test.ts', 'functions/**/*.test.ts'],
+    include: ['src/**/*.test.ts'],
     browser: {
       enabled: true,
       headless: true,

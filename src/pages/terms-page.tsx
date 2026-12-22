@@ -1,3 +1,4 @@
+import { appHref } from '../lib/app-url'
 import { IconBack } from '../components/icons'
 
 /** Plain-language terms of use for on-device Kody Video. */
@@ -5,7 +6,7 @@ export function TermsPage() {
   return () => (
     <div className="screen about-screen">
       <div className="about-top">
-        <a href="/" className="btn-icon" aria-label="Back to projects">
+        <a href={appHref('/')} className="btn-icon" aria-label="Back to projects">
           <IconBack />
         </a>
         <strong>Terms</strong>
@@ -78,7 +79,7 @@ export function TermsPage() {
 
         <section className="about-section legal-nav">
           <p>
-            See also the <a href="/privacy">Privacy</a> and <a href="/about">About</a> pages.
+            See also the <a href={appHref('/privacy')}>Privacy</a> and <a href={appHref('/about')}>About</a> pages.
           </p>
         </section>
       </div>

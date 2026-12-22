@@ -5,9 +5,9 @@ cover the non-obvious bits.
 
 ## Dev server
 
-`npm run dev` starts Vite on port `5173`. The Playwright e2e suite starts its
-own dev server on port `4189`, so `npm run test:e2e` can run alongside a
-`npm run dev` session.
+`npm run dev` starts the local Kody app at the URL it prints. The Playwright
+suite starts a separate Kody preview on port `4189` with test-only exports
+for seeding media and a fake Stripe verifier. Neither ships in the app bundle.
 
 ## Lint / unit tests
 
@@ -26,7 +26,7 @@ Vitest browser-mode notes:
 - `vi.resetModules()` does not invalidate the browser module graph. Modules
   with test-relevant module-level state export explicit reset helpers instead
   (`resetRecordingMimeTypeForTests`, `resetMicMonitorForTests`,
-  `resetAppUpdateForTests`, `__resetDbForTests`).
+  `__resetDbForTests`).
 
 ## End-to-end / smoke tests
 
@@ -44,11 +44,8 @@ per-test output dir). Set `E2E_SHOTS_DIR` to also copy them elsewhere, e.g.
 See [manual-camera-testing.md](./manual-camera-testing.md) for driving the
 camera/record/export flow manually in a headless environment.
 
-Installed-PWA offline first paint (production service worker) is covered by
-`npm run build && node scripts/probe-pwa-offline.mjs`. That is the automated
-stand-in for "airplane mode, reopen the home-screen app": it asserts the
-cached shell paints and the document is never blank white. Real iOS/Android
-standalone remains on [manual-test-checklist.md](../../manual-test-checklist.md).
+The smoke suite runs against the real app entry. It covers fake-camera
+capture, editing, export, persistence, and an offline reload.
 
 ## Capture smoothness probe
 

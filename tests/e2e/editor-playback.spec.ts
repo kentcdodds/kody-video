@@ -89,7 +89,7 @@ test.describe('editor', () => {
     await expect(strip).toBeHidden()
 
     const trim = await page.evaluate(async () => {
-      const storage = await import('/src/lib/storage.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
       const projects = await storage.listProjects()
       const clips = await storage.getClipMetasForProject(projects[0]!.id)
       const clip = clips[0] as { trimEndMs?: number; durationMs?: number }
@@ -164,7 +164,7 @@ test.describe('editor', () => {
     await expect(tiles).toHaveCount(1)
 
     const clipPath = await page.evaluate(async () => {
-      const { makeTestClipBlob } = await import('/src/lib/testing/make-test-clip.ts')
+      const { makeTestClipBlob } = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).testClip
       const blob = await makeTestClipBlob(1200)
       const buffer = await blob.arrayBuffer()
       const bytes = Array.from(new Uint8Array(buffer))
@@ -188,7 +188,7 @@ test.describe('editor', () => {
     await expect(tiles.last()).toHaveClass(/selected/)
 
     const stored = await page.evaluate(async () => {
-      const storage = await import('/src/lib/storage.ts')
+      const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
       const projects = await storage.listProjects()
       const clips = await storage.getClipMetasForProject(projects[0]!.id)
       return clips.map((clip: { durationMs: number; mimeType: string; width?: number; height?: number }) => ({
@@ -211,7 +211,7 @@ test.describe('editor', () => {
       .poll(
         () =>
           page.evaluate(async () => {
-            const storage = await import('/src/lib/storage.ts')
+            const storage = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).storage
             const projects = await storage.listProjects()
             const clips = await storage.getClipMetasForProject(projects[0]!.id)
             return clips.every(
@@ -232,7 +232,7 @@ test.describe('editor', () => {
     await tiles.first().click()
 
     const clipPath = await page.evaluate(async () => {
-      const { makeTestClipBlob } = await import('/src/lib/testing/make-test-clip.ts')
+      const { makeTestClipBlob } = (await import(document.querySelector<HTMLScriptElement>('#kody-client')!.src)).testClip
       const blob = await makeTestClipBlob(800)
       const buffer = await blob.arrayBuffer()
       return { bytes: Array.from(new Uint8Array(buffer)), type: blob.type || 'video/webm' }

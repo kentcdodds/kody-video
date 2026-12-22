@@ -1,6 +1,6 @@
+import { appHref } from '../lib/app-url'
 import type { Handle } from 'remix/component'
 import { on, ref } from 'remix/component'
-import '../styles/record.css'
 import type { Camera } from '../lib/camera'
 import { dragZoomValue } from '../lib/drag-zoom'
 import { getLocationFix, type LocationFix } from '../lib/location'
@@ -1268,7 +1268,7 @@ export function RecordScreen(handle: Handle<RecordScreenProps>) {
 
         <div className="record-top">
           <a
-            href="/"
+            href={appHref('/')}
             className="btn-icon"
             aria-label="Back to projects"
             mix={on('click', (event) => {
@@ -1286,7 +1286,7 @@ export function RecordScreen(handle: Handle<RecordScreenProps>) {
             <span className="record-total">{formatDuration(totalDurationMs)}</span>
             {storage && severity !== 'ok' && !recording ? (
               <a
-                href="/"
+                href={appHref('/')}
                 className={`storage-pill${severity === 'critical' ? ' is-critical' : ''}`}
                 aria-label="Device storage almost full — manage projects"
               >

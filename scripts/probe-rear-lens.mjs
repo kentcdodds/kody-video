@@ -6,8 +6,8 @@ import { setTimeout as sleep } from 'node:timers/promises'
 
 const PORT = 4185
 const BASE = `http://127.0.0.1:${PORT}`
-// Detached so the whole npm→vite process group can be killed at the end.
-const preview = spawn('npm', ['run', 'preview', '--', '--host', '127.0.0.1', '--port', String(PORT)], {
+// Detached so the whole npm→Kody process group can be killed at the end.
+const preview = spawn('npm', ['run', 'dev', '--', '--port', String(PORT)], {
   cwd: process.cwd(),
   stdio: ['ignore', 'pipe', 'pipe'],
   detached: true,

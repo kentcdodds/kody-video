@@ -9,6 +9,7 @@ export const SESSION_ID_PATTERN = /^cs_[a-zA-Z0-9_]+$/
 
 export interface PurchaseEnv {
   STRIPE_SECRET_KEY?: string
+  openStripeFetch?: () => Promise<((url: string) => Promise<Response>) | null>
   /** Optional override; defaults to the production payment link. */
   STRIPE_PAYMENT_LINK_ID?: string
 }
@@ -38,16 +39,19 @@ export async function checkPurchaseSession(
     return { ok: false, error: 'Invalid session id.', status: 400 }
   }
 
-  const secretKey = env.STRIPE_SECRET_KEY
-  if (!secretKey) {
-    return { ok: false, error: 'Purchase verification is not configured yet.', status: 503 }
-  }
-
   let response: Response
   try {
-    response = await fetchImpl(
+    const secretKey = env.STRIPE_SECRET_KEY
+    const stripeFetch = env.openStripeFetch
+      ? await env.openStripeFetch()
+      : secretKey
+        ? (url: string) => fetchImpl(url, { headers: { authorization: `Bearer ${secretKey}` } })
+        : null
+    if (!stripeFetch) {
+      return { ok: false, error: 'Purchase verification is not configured yet.', status: 503 }
+    }
+    response = await stripeFetch(
       `https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(normalized)}`,
-      { headers: { authorization: `Bearer ${secretKey}` } },
     )
   } catch {
     return { ok: false, error: 'Could not reach Stripe. Try again shortly.', status: 502 }

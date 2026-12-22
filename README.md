@@ -4,24 +4,49 @@ Mobile-first web clips camera: **hold anywhere on the preview to record**, arran
 
 Kody Video is inspired by the OK Video interaction model: camera-first capture, quick clip cleanup, and one big OK/share moment. It is an independent project with its own name, mark, and implementation; it is not affiliated with OK Video and does not use OK Video trademarks or assets. The koala mascot is credited to the KCD community / [kentcdodds.com/kody](https://kentcdodds.com/kody). App artwork in `public/art/` was generated from that Kody reference (camera, timeline, share, app icon).
 
+## Intent
+
+This app records, edits and exports clips on-device. Its Kody backend serves the
+app, verifies optional Plus purchases with Stripe and exchanges short-lived
+connection details for device-to-device transfers. It never receives media.
+
 ## Quick start
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
 Open the printed localhost URL in Chrome (desktop or Android). Camera/microphone require a **secure context** (`http://localhost` or HTTPS).
 
 ```bash
-npm run build      # production build + service worker
-npm run preview    # serve dist (PWA cache active)
+npm run check      # offline native Kody package validation
 npm test           # storage/export-planner unit tests (Vitest browser mode, real Chromium)
 npm run test:e2e   # Playwright e2e suite (fake camera/mic; recording, editor, playback, export, plans)
 npm run test:smoke # Playwright UX smoke (fake camera, records + exports)
 ```
 
-**Live app:** [https://kody.video](https://kody.video) (Cloudflare Pages, builds from `main`)
+## Publishing
+
+This repo is the GitHub source for `@kentcdodds/kody-video`. Kody bundles the
+server and browser entries declared in `package.json` and serves checked-in
+files from `public/`. There is no separate app build or generated asset step.
+
+Merging a GitHub PR does not publish the app. From the approved commit, push
+to the Kody package repository (fast-forward only), then publish that commit
+with the current Kody CLI:
+
+```bash
+KODY_ORG=kentcdodds npx -y @kodycodes/cli@latest dev check
+KODY_ORG=kentcdodds npx -y @kodycodes/cli@latest package publish @kentcdodds/kody-video
+```
+
+Map the publisher's `stripe` credential to a restricted Checkout Sessions
+read key. Short-lived pairing and restore codes use native package storage;
+there is no separate KV to provision. For public access at [kody.video](https://kody.video),
+enable internet visibility and configure the domain in Kody before switching
+DNS. Keep the same hostname so existing IndexedDB projects and Plus settings
+remain available. A preview on another origin cannot see those projects.
 
 For a phone on the same network, use your machine’s LAN URL over HTTPS, or tunnel (`npm run dev -- --host` plus a trusted tunnel). `getUserMedia` will fail on plain `http://<lan-ip>` in most browsers.
 
@@ -97,7 +122,7 @@ For a phone on the same network, use your machine’s LAN URL over HTTPS, or tun
   browsers; the `.kodyvideo` travels over a WebRTC DataChannel (STUN only —
   same Wi‑Fi usually). Clips never land on our servers. Receiving is free
   at `/receive`. If the devices cannot connect, Save backup still works
-- Installable PWA (manifest + Workbox service worker for the app shell)
+- Installable web app (static manifest and a small native app-shell cache)
 - **No accounts, no uploads, no analytics**
 
 Most QA is automated: `npm run test:e2e` runs the Playwright suite in
@@ -202,17 +227,14 @@ simply lack the data and degrade gracefully.
 
 Database name: `kody-video`. Blobs never leave the device unless the user explicitly shares/downloads.
 
-### Offline / PWA
+### Offline and installation
 
-`vite-plugin-pwa` generates a service worker that precaches the app shell (`html/js/css/icons`). After the first successful visit:
-
-1. Airplane mode still loads the SPA from Cache Storage (and from HTTP cache of the last-known HTML — installed PWAs must not wait on the network to paint).
-2. Project/clip data continues to come from IndexedDB.
-3. A newer deploy never replaces the open UI with a blank/loading screen; the existing "Update available" toast (or About → check) applies it on demand.
-
-Installed / standalone launches (iOS especially) keep the last-known shell on screen from the first paint. The default iOS splash is white; the document itself must paint the app chrome immediately so that splash cannot stick. Recovery paths that drop the service worker are skipped while offline — wiping the only cached copy is the white screen of death.
-
-Verified approach: `npm run build && node scripts/probe-pwa-offline.mjs` (load once online, then block the network and reload, including a simulated standalone display-mode). Or `npm run preview`, load once, then DevTools → Network → Offline (or OS airplane mode) and reload.
+The web app manifest enables home-screen installation. A small service worker
+served by the Kody entry caches the app shell for offline use after the first
+online visit. Projects and exports stay in IndexedDB and on-device storage.
+Plus verification and device pairing still require a connection. On
+`kody.video`, the new worker takes over the previous worker's scope without
+clearing project storage.
 
 ## Browser limits
 
@@ -266,8 +288,7 @@ background music, landscape projects, and sending a project to another
 device: the export
 sheet (or a locked home slot, the locked "Add music" button in the editor,
 or rotating an empty project sideways on the free plan) links to checkout,
-Stripe redirects back to `/unlocked?session_id=…`, and a single Cloudflare
-Pages Function (`functions/api/verify-purchase.ts`) verifies the session
+Stripe redirects back to `/unlocked?session_id=…`, and the Kody app verifies the session
 server-side before the entitlement is stored in IndexedDB. 100%-off
 promotion codes (friends / the developer) flow through the exact same
 verification. Restore on another device: on the phone or computer that
@@ -282,14 +303,6 @@ backing out of an untouched project leaves no empty slot behind. The same
 holds after creation: a project exited while still in its default state (no
 clips, default name, no music) is silently deleted when the home screen
 loads, since keeping it would change nothing the user can see.
-
-Deployment requirements on the Cloudflare Pages project:
-
-- `STRIPE_SECRET_KEY` (a restricted key with Checkout Sessions read access
-  is enough)
-- KV namespace binding `SYNC_ROOMS` for Plus send-to-device matchmaking
-  (room codes + WebRTC descriptions only; never media). Without it, Send
-  shows a configuration error and Save backup still works.
 
 ## Rewrite showcases
 
@@ -313,17 +326,6 @@ backup/import to move them to [kody.video](https://kody.video).
 
 Email [team@kody.video](mailto:team@kody.video) or open a GitHub issue (the
 in-app About page has a link that pre-fills device details).
-
-If the app opens to just the Kody hero with no project slots (a stale or
-poisoned cached shell), two always-fresh pages ship with the app — served
-under `/api/` so no service worker or cached shell can interfere:
-
-- [kody.video/api/diag](https://kody.video/api/diag) — on-device, read-only
-  diagnostics: confirms your projects/clips are present in IndexedDB, checks
-  the cached vs network shell, and probes whether the app can mount.
-- [kody.video/api/recover](https://kody.video/api/recover) — one-tap repair:
-  drops the service worker and cached app files and re-primes them fresh.
-  Never touches IndexedDB, so projects and clips are safe.
 
 ## Privacy
 
@@ -350,9 +352,8 @@ under `/api/` so no service worker or cached shell can interfere:
 
 | Command                              | Purpose                                    |
 |--------------------------------------|--------------------------------------------|
-| `npm run dev`                        | Vite dev server                            |
-| `npm run build`                      | Typecheck + production bundle              |
-| `npm run preview`                    | Preview production build                   |
+| `npm run dev` | Native Kody preview (local mock runtime) |
+| `npm run check` | Validate the Kody package offline |
 | `npm test`                           | Vitest storage/export-planner tests (browser mode, Chromium) |
 | `npm run test:e2e`                   | Playwright e2e suite (`tests/e2e/`): recording, editor, playback, export, plans, keyboard |
 | `npm run test:smoke`                 | Playwright smoke: record → edit → export   |
@@ -361,8 +362,7 @@ under `/api/` so no service worker or cached shell can interfere:
 | `node scripts/probe-rear-lens.mjs`   | Rear lens switching (ultra-wide) with fake cameras |
 | `node scripts/probe-fast-export.mjs` | Decode-driven export beats realtime (MP4 clips) |
 | `node scripts/probe-mic-monitor.mjs`  | Silent-mic warning fires (and clears) correctly |
-| `node scripts/probe-install-hint.mjs` | iOS install hint shows/dismisses per user agent (needs `npm run build`) |
-| `node scripts/probe-pwa-offline.mjs` | Installed-PWA cold start: offline / standalone still paints the shell, never a white document (needs `npm run build`) |
+| `node scripts/probe-install-hint.mjs` | iOS install hint shows/dismisses per user agent |
 | `node scripts/probe-deployed-remix.mjs` | Live smoke against a deployed origin (defaults to remix.kody.video) |
 | `node scripts/probe-screen-record.mjs` | Desktop screen recording lands as a clip |
 | `node scripts/probe-touch-timeline.mjs` | Touch timeline gestures (scroll, long-press lift) |

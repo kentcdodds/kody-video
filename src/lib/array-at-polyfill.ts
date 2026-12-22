@@ -1,7 +1,6 @@
 /**
  * Array.prototype.at (ES2022) is used by @remix-run/route-pattern during
- * Router init (parsePart → appendText → tokens.at(-1)). Vite's build target
- * is chrome107+, which includes `.at`, but some Chromium WebViews / older
+ * Router init (parsePart → appendText → tokens.at(-1)). Some Chromium WebViews / older
  * shells still report as Chrome without the method — that threw
  * "TypeError: i.at is not a function" (KODY-VIDEO-M) before any route rendered.
  *

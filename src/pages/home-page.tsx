@@ -1,3 +1,4 @@
+import { appHref } from '../lib/app-url'
 import type { Handle } from 'remix/component'
 import { on } from 'remix/component'
 import * as popover from '@remix-run/ui/popover'
@@ -320,7 +321,7 @@ export function HomePage(handle: Handle) {
         ) : null}
         <a
           className="btn-icon home-corner home-corner-right"
-          href="/about"
+          href={appHref('/about')}
           aria-label="About Kody Video"
         >
           <IconInfo />
@@ -412,8 +413,8 @@ export function HomePage(handle: Handle) {
                   ? ` Free space fast: delete an old project (⋯ on “${oldestProject.name}”, then Delete).`
                   : ' Free space by clearing other site data or files on this device.'}{' '}
                 New clips can also use less space — lower video quality below or on{' '}
-                <a href="/about#video-quality">About</a>. See what&rsquo;s using space on{' '}
-                <a href="/about#storage">About → Storage</a>.
+                <a href={appHref('/about#video-quality')}>About</a>. See what&rsquo;s using space on{' '}
+                <a href={appHref('/about#storage')}>About → Storage</a>.
               </span>
               {orphanBytes > 0 ? (
                 <button
@@ -497,7 +498,7 @@ export function HomePage(handle: Handle) {
                   <div className="slot-fade" aria-hidden="true" />
                   <a
                     className="slot-open"
-                    href={`/project/${project.id}`}
+                    href={appHref(`/project/${project.id}`)}
                     mix={on('click', requestMotionPermission)}
                   >
                     <span className="slot-number">Slot {index + 1}</span>
@@ -567,7 +568,7 @@ export function HomePage(handle: Handle) {
           <p className="home-privacy">
             <span>
               Clips stay on this phone until you share.{' '}
-              <a href="/receive">Receive a project</a>
+              <a href={appHref('/receive')}>Receive a project</a>
             </span>
             {storage ? (
               <StorageMeter
