@@ -1,5 +1,5 @@
 {
-  "name": "kody-video",
+  "name": "@kentcdodds/kody-video",
   "private": true,
   "version": "0.1.0",
   "license": "FSL-1.1-ALv2",
@@ -7,12 +7,28 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "kody:build-assets": "npm run build",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:smoke": "npm run build && node scripts/manual-smoke.mjs",
     "lint": "tsc -b --pretty false"
+  },
+  "kody": {
+    "description": "Privacy-first, on-device clips camera and video editor.",
+    "app": {
+      "entry": "./functions/kody-app.ts",
+      "assets": { "directory": "./dist", "immutable": ["assets"] },
+      "prewarm": true
+    },
+    "credentials": {
+      "stripe": {
+        "kind": "secret",
+        "supplier": "publisher",
+        "description": "Restricted Stripe key for reading Checkout Sessions."
+      }
+    }
   },
   "dependencies": {
     "@mediabunny/aac-encoder": "^1.52.1",

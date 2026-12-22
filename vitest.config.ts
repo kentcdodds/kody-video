@@ -9,16 +9,26 @@ export default defineConfig({
     include: ['remix/component/jsx-dev-runtime'],
   },
   test: {
-    // Unit tests only — tests/e2e belongs to Playwright.
-    include: ['src/**/*.test.ts', 'functions/**/*.test.ts'],
-    browser: {
-      enabled: true,
-      headless: true,
-      provider: playwright(),
-      instances: [{ browser: 'chromium' }],
-      // Unit-style assertions — a page screenshot of a failure adds noise.
-      screenshotFailures: false,
-      commands: { probeMp4WithFfmpeg },
-    },
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'browser',
+          // Unit tests only — tests/e2e belongs to Playwright.
+          include: ['src/**/*.test.ts', 'functions/**/*.test.ts'],
+          exclude: ['functions/**/*.node.test.ts'],
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright(),
+            instances: [{ browser: 'chromium' }],
+            // Unit-style assertions — a page screenshot of a failure adds noise.
+            screenshotFailures: false,
+            commands: { probeMp4WithFfmpeg },
+          },
+        },
+      },
+      { test: { name: 'node', include: ['functions/**/*.node.test.ts'] } },
+    ],
   },
 })

@@ -4,15 +4,18 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { sentryVitePlugin } from '@sentry/vite-plugin'
 import { syncApiPlugin } from './scripts/vite-sync-api-plugin'
 
-// Cloudflare Pages exposes the commit; local builds tag as 'dev'.
-const commitSha = process.env.CF_PAGES_COMMIT_SHA ?? 'dev'
+const builtAt = new Date()
+// Kody asset builders run without Git metadata. Stamp production builds so
+// the installed app can detect a stale shell even without a commit SHA.
+const commitSha = process.env.CF_PAGES_COMMIT_SHA ??
+  (process.env.npm_lifecycle_event === 'build' ? `build-${builtAt.getTime().toString(36)}` : 'dev')
 // Source maps upload only when the CI token is present (Cloudflare Pages env).
 const sentryUpload = Boolean(process.env.SENTRY_AUTH_TOKEN)
 
 export default defineConfig({
   define: {
     __COMMIT_SHA__: JSON.stringify(commitSha),
-    __BUILD_DATE__: JSON.stringify(new Date().toISOString()),
+    __BUILD_DATE__: JSON.stringify(builtAt.toISOString()),
   },
   build: {
     // Open-source app: ship public source maps for DevTools / PSI, and still
@@ -241,7 +244,7 @@ export default defineConfig({
         await copyFile('dist/index.html', 'dist/app.html')
         await writeFile(
           'dist/version.json',
-          `${JSON.stringify({ commit: commitSha, builtAt: new Date().toISOString() })}\n`,
+          `${JSON.stringify({ commit: commitSha, builtAt: builtAt.toISOString() })}\n`,
         )
       },
     },

@@ -1,18 +1,18 @@
 declare const __COMMIT_SHA__: string | undefined
 declare const __BUILD_DATE__: string | undefined
 
-/** Full commit SHA the build was made from ('dev' outside CI/tests). */
+/** Full commit SHA when available, otherwise a build identifier or 'dev'. */
 export const COMMIT_SHA = typeof __COMMIT_SHA__ === 'string' ? __COMMIT_SHA__ : 'dev'
 /** ISO timestamp of when the bundle was built. */
 export const BUILD_DATE = typeof __BUILD_DATE__ === 'string' ? __BUILD_DATE__ : ''
 
 export function shortVersion(): string {
-  return COMMIT_SHA === 'dev' ? 'dev' : COMMIT_SHA.slice(0, 7)
+  return COMMIT_SHA.startsWith('build-') ? COMMIT_SHA : COMMIT_SHA.slice(0, 7)
 }
 
 /** GitHub commit URL for this build, or null for local/dev builds. */
 export function commitUrl(): string | null {
-  if (COMMIT_SHA === 'dev') return null
+  if (COMMIT_SHA === 'dev' || COMMIT_SHA.startsWith('build-')) return null
   return `https://github.com/kentcdodds/kody-video/commit/${COMMIT_SHA}`
 }
 

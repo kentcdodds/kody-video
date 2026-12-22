@@ -4,6 +4,12 @@ Mobile-first web clips camera: **hold anywhere on the preview to record**, arran
 
 Kody Video is inspired by the OK Video interaction model: camera-first capture, quick clip cleanup, and one big OK/share moment. It is an independent project with its own name, mark, and implementation; it is not affiliated with OK Video and does not use OK Video trademarks or assets. The koala mascot is credited to the KCD community / [kentcdodds.com/kody](https://kentcdodds.com/kody). App artwork in `public/art/` was generated from that Kody reference (camera, timeline, share, app icon).
 
+## Intent
+
+Keep recording, editing, and exporting private and on-device. The hosting layer
+serves the PWA, verifies Plus purchases, and relays short-lived pairing data,
+never media.
+
 ## Quick start
 
 ```bash
@@ -22,6 +28,15 @@ npm run test:smoke # Playwright UX smoke (fake camera, records + exports)
 ```
 
 **Live app:** [https://kody.video](https://kody.video) (Cloudflare Pages, builds from `main`)
+
+To preview the Kody package app, build the PWA and start the local mock runtime:
+
+```bash
+npm run kody:build-assets
+npx -y @kodycodes/cli@latest dev serve --allow-private-network --org kentcdodds
+```
+
+The local runtime needs loopback access for the app to fetch its own built assets.
 
 For a phone on the same network, use your machine’s LAN URL over HTTPS, or tunnel (`npm run dev -- --host` plus a trusted tunnel). `getUserMedia` will fail on plain `http://<lan-ip>` in most browsers.
 
